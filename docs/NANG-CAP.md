@@ -29,6 +29,9 @@
 | Content hash cache-bust | có | có | hoà |
 | **Workflow CI** | **không có** | `check.yml` + `sync.yml` | **everon** |
 | **404 noindex** | có | có | hoà |
+| **`build --check`** | **không** | có | **everon** |
+| Test về ảnh | 4 dòng | **45 dòng** | **everon** |
+| Safety gate chặn dữ liệu xấu | **không** | có | **everon** |
 
 **Kết luận ngắn:** diepxuan hơn về **quy mô dữ liệu**, **gate** và **tài liệu**.
 everon hơn về **tự động hoá**, **hiệu năng payload**, **SEO chi tiết**, **tính năng duyệt sản phẩm** và **a11y**.
@@ -205,6 +208,72 @@ chuyển sang object storage. Không cần làm ngay nhưng nên ghi nhận.
 
 ---
 
+## 2b. Ba phát hiện thêm khi đo sâu hơn
+
+### 2b.1 Không có `build --check` — `site/` có thể lệch `src/` mà không ai biết
+
+**Đo:** `diepxuan` **không** có chế độ `--check` trong `build.mjs`. everon có:
+
+```bash
+node scripts/build.mjs --check
+```
+
+Kết quả khi khớp:
+
+```
+[check] docs/ KHỚP với src/ (không file nào lệch).
+```
+
+**Đã kiểm tra thực tế:** chạy lại `build.mjs` lúc này → `site/` **không lệch** (`diff -rq` = 0 file). Tức là hiện tại đang sạch.
+
+**Nhưng không có cơ chế bảo vệ:** nếu ai sửa `src/` rồi quên build, `site/` lệch và **không gì báo**. Với 953 trang sinh tự động, lệch một file là một trang sản phẩm sai trên production.
+
+**Cách áp:** thêm `--check` vào `build.mjs` (ghi ra bộ đệm rồi so, không ghi đè), và gọi nó trong `check.mjs`.
+
+---
+
+### 2b.2 Test về ảnh chỉ bằng 1/11 everon
+
+**Đo:**
+
+```
+diepxuan  4 dòng liên quan ảnh/cover trong check.mjs
+everon   45 dòng
+```
+
+**Vì sao quan trọng:** diepxuan có **26/953 SP thiếu cover** và **71/953 thiếu giá** (đo từ `catalog.json`). Đây là dữ liệu nhận từ site con — nếu bên kia đổi cấu trúc ảnh, diepxuan **không có test nào bắt được**.
+
+everon kiểm: ảnh có `src` không rỗng, `alt` có nội dung, `data-fallback` tồn tại, đường dẫn tuyệt đối `/assets/...`, ảnh tự lưu tồn tại trên đĩa.
+
+**Cách áp:** thêm vào `check.mjs`:
+- Mọi SP có `cover` phải có file thật (hoặc URL trả 200)
+- `alt` không rỗng trên 953 trang chi tiết
+- SP thiếu cover/giá phải nằm trong danh sách cho phép **có ghi lý do**
+
+---
+
+### 2b.3 Không có gate chặn dữ liệu xấu trước khi ghi `site/`
+
+**Đo:** everon có **safety gate** trong workflow sync:
+
+```
+mất >10% catalog  →  CHẶN
+giá = 0           →  CHẶN
+```
+
+diepxuan không có bước này vì `pull.mjs` chạy tay — người chạy phải tự để ý.
+
+**Rủi ro cụ thể:** `pull.mjs` ghép 953 SP từ **2 nguồn khác nhau**. Nếu `everon.site` đổi cấu trúc `catalog.json` (như đã đổi 2026-12-12: thêm `data/product/<sku>.json`), diepxuan có thể nhận **0 SP everon** mà vẫn ghi đè bản cũ.
+
+**Cách áp:** trong `pull.mjs`, trước khi ghi `catalog.json`:
+
+```js
+if (newCount < oldCount * 0.9) throw new Error(`Mất ${oldCount-newCount} SP — dừng`);
+if (newCount === 0) throw new Error('Không lấy được SP nào — dừng');
+```
+
+---
+
 ## 3. Việc cả hai bên đều nên làm
 
 | Việc | Vì sao |
@@ -225,7 +294,9 @@ chuyển sang object storage. Không cần làm ngay nhưng nên ghi nhận.
 | 2 | **Payload 3 tầng** | 3–4 giờ | Cao — giảm 75% tải lần đầu |
 | 3 | **`:focus-visible` + `prefers-reduced-motion`** | 30 phút | Trung bình — a11y, dễ làm |
 | 4 | **Tải bất tận + xếp hạng** | 4–6 giờ | Cao — 953 SP, khách duyệt nhiều |
-| 5 | **Tự động đồng bộ** | 1–2 ngày | Rất cao nhưng **rủi ro nhất** — cần safety gate trước |
+| 5 | **`build --check` + test ảnh** | 2–3 giờ | Trung bình — chặn lệch output |
+| 6 | **Safety gate trong `pull.mjs`** | 1 giờ | Cao — **làm trước** việc số 7 |
+| 7 | **Tự động đồng bộ** | 1–2 ngày | Rất cao nhưng **rủi ro nhất** — cần safety gate trước |
 
 ---
 
