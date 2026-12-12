@@ -87,6 +87,53 @@ https://everon.site/assets/img/products/epm24062/cover.webp
 
 CSP phải cho phép hai origin này trong `img-src` — xem `docs/SECURITY.md`.
 
+## 3b. Dữ liệu công ty — `src/data/site.json`
+
+Zalo, hotline, showroom, giờ mở cửa. Nguồn: `site.json` của dreamland và everon.
+
+Dùng ở 3 chỗ:
+
+| Nơi | Dùng gì |
+|---|---|
+| `build.mjs` → `contactFab()` | Nút liên hệ nổi, có ở mọi trang |
+| `build.mjs` → `productDetailPage()` | Nút Zalo + hotline trên trang SP |
+| `policies.mjs` → trang Hệ thống cửa hàng | Danh sách showroom |
+
+Thêm/sửa showroom: sửa `site.json` → `node scripts/build.mjs`.
+
+## 3c. Trang chính sách
+
+8 trang sinh từ `scripts/policies.mjs` (dữ liệu có cấu trúc, không phải HTML):
+
+| Trang | Nội dung |
+|---|---|
+| `chinh-sach-bao-hanh` | Phạm vi, trường hợp loại trừ, quy trình, chi phí |
+| `chinh-sach-doi-tra` | Trường hợp, điều kiện, thời hạn, phí, các bước |
+| `chinh-sach-van-chuyen` | Phạm vi, thời gian (bảng), phí, kiểm tra hàng |
+| `chinh-sach-bao-mat` | Thu thập, mục đích, bảo vệ, quyền khách |
+| `dieu-khoan-dich-vu` | Phạm vi, đặt hàng, giá, trách nhiệm |
+| `huong-dan-mua-hang` | 5 bước đặt hàng, thanh toán |
+| `cau-hoi-thuong-gap` | 8 câu hỏi |
+| `he-thong-cua-hang` | 3 showroom từ `site.json` |
+
+Sửa nội dung: sửa `policies.mjs` rồi build lại. Không sửa `site/*.html`.
+
+## 3d. Chức năng trang chi tiết sản phẩm
+
+| Chức năng | File | Cách hoạt động |
+|---|---|---|
+| Gallery | `detail.js` | Bấm thumbnail → đổi `src` ảnh chính, cập nhật `.is-active` |
+| Chọn biến thể | `detail.js` | Đọc `data-variant-data` (JSON), lọc theo size+loại, cập nhật giá + Zalo message |
+| Nút Zalo | `build.mjs` | Link `zalo.me/<phone>?text=<message>` soạn sẵn tên SP + biến thể |
+| Hotline | `build.mjs` | `tel:+84...` |
+| SP liên quan | `build.mjs` | 4 SP cùng danh mục, tính lúc build |
+| Breadcrumb JSON-LD | `build.mjs` | `BreadcrumbList` 3 cấp |
+| Nút liên hệ nổi | `main.js` + `build.mjs` | FAB đọc `site.json`, có ở mọi trang |
+| Prefetch | `prefetch.js` | Hover link nội bộ → `<link rel=prefetch>` |
+
+> Gallery và chọn biến thể **cần JS**. Không có JS vẫn xem được ảnh bìa và
+> bảng phân loại đầy đủ (render tĩnh trong HTML).
+
 ## 4. Bộ lọc sản phẩm (client-side)
 
 Trang `/san-pham/` tải `/data/products.json` (228 KB, 953 SP) rồi lọc bằng JS:
@@ -96,6 +143,7 @@ Trang `/san-pham/` tải `/data/products.json` (228 KB, 953 SP) rồi lọc bằ
 | Nhãn hàng | nút chip, `data-filter-brand` |
 | Danh mục | nút chip, `data-filter-cat` |
 | Tìm kiếm | input, debounce 200ms, khớp tên hoặc mã |
+| Sắp xếp | `data-sort`: giá tăng/giảm, tên A→Z |
 | Phân trang | 60 SP/lần, nút "Xem thêm" |
 
 Dữ liệu client rút gọn khoá để giảm dung lượng:

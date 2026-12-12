@@ -82,9 +82,37 @@ Những nội dung sau **không có nguồn** và không được đưa lên sit
 |---|---|
 | Ảnh OG (Open Graph) | Chưa có — đã khai báo `og:image` nhưng chưa tạo file |
 | Logo SVG | Chưa có — dùng monogram chữ "ĐX" |
-| Trang chính sách (đổi trả, vận chuyển, bảo mật) | Chưa có |
-| Form liên hệ | Chưa có, cố ý — không có backend |
+| ~~Trang chính sách~~ | **Đã có 8 trang** (2026-12-12), xem `scripts/policies.mjs` |
+| Form liên hệ | Chưa có, cố ý — không có backend; dùng Zalo/hotline |
 | Số liệu traffic | Chưa có analytics |
+
+## 8. Dữ liệu liên hệ và showroom
+
+Nguồn: `src/data/site.json`, lấy từ `site.json` của dreamland và everon.
+
+| Trường | Giá trị |
+|---|---|
+| Zalo | `0911825151`, `0363089565` |
+| Hotline | `0363 089 565` |
+| Giờ mở cửa | 07:30–21:00 hằng ngày |
+| Showroom 1 | 110 Lý Thường Kiệt, Đồng Phú (trụ sở) |
+| Showroom 2 | 241 Trần Hưng Đạo, Nam Lý |
+| Showroom 3 | MG15 Shophouse Vincom, Lâm Úy |
+
+> **Lưu ý:** 2 site con ghi showroom thứ 2 khác nhau (dreamland: Lý Thường Kiệt,
+> everon: Vincom MG15). Đã hợp nhất cả ba vào `site.json`. Nếu có showroom đã
+> đóng, cần xoá khỏi file này.
+
+## 9. Chính sách — nguồn nội dung
+
+8 trang chính sách ở `scripts/policies.mjs` được viết **chung cho công ty**,
+không chép nguyên văn từ site con. Đã kiểm tra nội dung 2 site con **khác
+nhau** (ví dụ bảo hành: dreamland nói về đệm DreamLand, everon nói về sản phẩm
+có ghi thời hạn). Các con số dùng chung lấy từ everon (đã hoàn thiện hơn):
+
+- Đổi hàng: báo trong 48 giờ, gửi hàng trong 7 ngày
+- Phí ship: miễn phí từ 2.000.000đ, dưới mức đó 55.000đ
+- Bảo hành: theo công bố nhà sản xuất, xử lý 7–15 ngày làm việc
 
 ---
 

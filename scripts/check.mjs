@@ -127,7 +127,17 @@ async function main() {
 
   const sitemap = await readFile(path.join(SITE, "sitemap.xml"), "utf8");
   const urlCount = (sitemap.match(/<url>/g) || []).length;
-  check(urlCount === products.length + 4, `sitemap ${urlCount} URL = ${products.length} + 4 trang tĩnh`);
+
+  // Đếm trang tĩnh thực có trong output để không hardcode
+  const staticPages = (await readdir(SITE, { withFileTypes: true }))
+    .filter((e) => e.isFile() && e.name.endsWith(".html") && e.name !== "404.html")
+    .map((e) => e.name);
+  // Bỏ các trang cũng nằm trong sitemap dạng thư mục
+  const expected = products.length + staticPages.length + 1; // +1 cho /san-pham/
+  check(
+    urlCount === expected,
+    `sitemap ${urlCount} URL = ${products.length} SP + ${staticPages.length} trang tĩnh + 1 danh mục`
+  );
 
   const clientData = JSON.parse(await readFile(path.join(SITE, "data", "products.json"), "utf8"));
   check(clientData.count === products.length, `data/products.json đủ ${products.length} SP`);
@@ -172,6 +182,51 @@ async function main() {
     }
   }
   check(noHash === 0, `mọi asset có ?v=<hash> (${noHash} thiếu)`);
+
+  // --- 9c. Trang chi tiết có đủ chức năng ------------------------------
+  console.log("\n[9c] Chức năng trang chi tiết");
+  const sampleDetail = products.slice(0, 40);
+  const need = [
+    ["data-gallery", "gallery"],
+    ["data-contact-fab", "nút liên hệ nổi"],
+    ["/san-pham/", "breadcrumb"],
+    ["zalo.me", "nút Zalo"],
+    ["tel:", "hotline"],
+    ["BreadcrumbList", "JSON-LD BreadcrumbList"],
+  ];
+  for (const p of sampleDetail) {
+    const f = path.join(SITE, "san-pham", p.key, "index.html");
+    const h2 = await readFile(f, "utf8");
+    for (const [needle, label] of need) {
+      check(h2.includes(needle), `${label} ở ${p.key}`);
+    }
+  }
+
+  // Sản phẩm có >1 ảnh phải có thumbnail gallery
+  const multiImg = products.filter((p) => (p.gallery || []).length > 0).slice(0, 20);
+  for (const p of multiImg) {
+    const h2 = await readFile(path.join(SITE, "san-pham", p.key, "index.html"), "utf8");
+    check(h2.includes("dx-thumb"), `thumbnail gallery ở ${p.key}`);
+  }
+
+  // --- 9d. Trang danh sách có sắp xếp -----------------------------------
+  console.log("\n[9d] Sắp xếp ở trang danh sách");
+  const listHtml = await readFile(path.join(SITE, "san-pham", "index.html"), "utf8");
+  check(listHtml.includes("data-sort"), "có ô sắp xếp");
+  check(listHtml.includes("price-asc"), "có sắp xếp giá tăng");
+  check(listHtml.includes("price-desc"), "có sắp xếp giá giảm");
+  check(listHtml.includes("name-asc"), "có sắp xếp tên");
+
+  // --- 9e. 8 trang chính sách tồn tại -----------------------------------
+  console.log("\n[9e] Trang chính sách");
+  const POLICY_SLUGS = [
+    "chinh-sach-bao-hanh", "chinh-sach-doi-tra", "chinh-sach-van-chuyen",
+    "chinh-sach-bao-mat", "dieu-khoan-dich-vu", "huong-dan-mua-hang",
+    "cau-hoi-thuong-gap", "he-thong-cua-hang",
+  ];
+  for (const slug of POLICY_SLUGS) {
+    check(existsSync(path.join(SITE, slug + ".html")), `có trang ${slug}`);
+  }
 
   // --- 10. Không có mã chạy phía server --------------------------------
   console.log("\n[10] Không PHP");

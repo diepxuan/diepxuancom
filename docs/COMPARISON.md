@@ -3,6 +3,9 @@
 Tài liệu này so sánh diepxuan.com với hai site con đã hoàn thiện, xác định
 **chức năng còn thiếu** và lộ trình bổ sung.
 
+> **Trạng thái:** các mục P0, P1, P2 trong tài liệu này **đã được triển khai**
+> ngày 2026-12-12 (PR #5). Xem mục 6 để biết còn gì chưa làm.
+>
 > **Nguồn đối chiếu:** code tại thời điểm 2026-12-12, đo trực tiếp từ repo:
 > - `diepxuan/dreamland` HEAD `2a5c964` (2026-12-06)
 > - `diepxuan/everon` HEAD `d805fe7` (2026-12-12)
@@ -190,3 +193,68 @@ Dreamland và Everon đều có **8 trang**, diepxuan có **0**:
 ---
 
 *Đối chiếu ngày 2026-12-12. Cập nhật lại khi hai site con đổi cấu trúc.*
+
+## 6. Kết quả triển khai (2026-12-12)
+
+Đã làm toàn bộ P0, P1, P2 (trừ các mục ghi rõ "không nên làm").
+
+### Đã hoàn thành
+
+| # | Chức năng | File | Kiểm chứng |
+|---|---|---|---|
+| 1 | Nút Zalo + hotline | `scripts/build.mjs`, `src/data/site.json` | 2 nút Zalo, 1 hotline mỗi trang SP |
+| 2 | Gallery nhiều ảnh | `src/assets/js/detail.js` | 525/953 SP có thumbnail |
+| 3 | Chọn biến thể tương tác | `src/assets/js/detail.js` | Giá đổi 1.590.000 → 1.790.000 khi chọn size |
+| 4 | Sắp xếp giá/tên | `src/assets/js/products.js` | 3 chế độ, đúng thứ tự |
+| 5 | Sản phẩm liên quan | `scripts/build.mjs` | 4 SP cùng danh mục |
+| 6 | Nút liên hệ nổi | `src/assets/js/main.js` | Có ở mọi trang |
+| 7 | Breadcrumb JSON-LD | `scripts/build.mjs` | `BreadcrumbList` mỗi trang SP |
+| 8 | 8 trang chính sách | `scripts/policies.mjs` | 8/8 trang, 200 |
+| 9 | Prefetch khi hover | `src/assets/js/prefetch.js` | Có ở mọi trang |
+
+### Nguồn dữ liệu mới
+
+`src/data/site.json` — lấy từ `site.json` của dreamland và everon (giống nhau
+ở phần Zalo/hotline/giờ), hợp nhất danh sách showroom:
+
+| Showroom | Nguồn |
+|---|---|
+| 110 Lý Thường Kiệt (trụ sở) | dreamland |
+| 241 Trần Hưng Đạo | cả hai |
+| MG15 Shophouse Vincom | everon |
+
+Zalo: `0911825151`, `0363089565`. Hotline: `0363 089 565`. Giờ: 07:30–21:00.
+
+### Về 8 trang chính sách
+
+Nội dung **không dùng lại nguyên văn** của site con (đã kiểm tra: chính sách
+bảo hành dreamland và everon khác nhau — dreamland nói về đệm DreamLand,
+everon nói về sản phẩm có ghi thời hạn bảo hành). Đã viết bản **chung cho
+công ty**, giữ các điều khoản áp dụng cho cả hai nhãn:
+
+- Thời hạn đổi hàng: 48 giờ báo, 7 ngày gửi hàng
+- Phí ship: miễn phí từ 2.000.000đ, dưới mức đó 55.000đ
+- Phạm vi: Quảng Bình, Quảng Trị; tỉnh khác qua đối tác
+
+### Kiểm chứng
+
+```
+node scripts/check.mjs  →  ✓ 30108 kiểm tra PASS / 0 FAIL
+```
+
+Check mới thêm:
+- `[9c]` mỗi trang SP phải có gallery, Zalo, hotline, FAB, breadcrumb
+- `[9d]` trang danh sách phải có 3 chế độ sắp xếp
+- `[9e]` 8 trang chính sách phải tồn tại
+
+### Còn lại (chưa làm)
+
+| Việc | Lý do |
+|---|---|
+| Analytics | Chưa chọn dịch vụ; sẽ ảnh hưởng CSP |
+| Lọc "còn hàng" | **Bị chặn**: 0/953 SP có `stock` trong nguồn |
+| SPA router | **Không nên làm** — xem mục 3 |
+
+---
+
+*Triển khai: 2026-12-12*

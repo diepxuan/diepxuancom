@@ -6,7 +6,7 @@
   <title>Sản phẩm — 953 sản phẩm chăn ga gối đệm | Điệp Xuân</title>
   <meta name="description" content="Danh mục 953 sản phẩm chăn ga gối đệm DreamLand và Everon do Công ty TNHH Điệp Xuân phân phối tại Quảng Bình, Quảng Trị.">
   <link rel="canonical" href="https://www.diepxuan.com/san-pham/">
-  <link rel="stylesheet" href="/assets/css/style.css?v=cd62486afa">
+  <link rel="stylesheet" href="/assets/css/style.css?v=abf6ebbf7f">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Điệp Xuân">
   <meta property="og:locale" content="vi_VN">
@@ -73,10 +73,10 @@
             <div class="dx-chips">
               <button class="dx-chip is-active" type="button" data-filter-cat="">Tất cả</button>
               <button class="dx-chip" type="button" data-filter-cat="Bộ sưu tập">Bộ sưu tập <span class="dx-chip__count">326</span></button>
-          <button class="dx-chip" type="button" data-filter-cat="Bộ chăn ga">Bộ chăn ga <span class="dx-chip__count">173</span></button>
-          <button class="dx-chip" type="button" data-filter-cat="Ga">Ga <span class="dx-chip__count">154</span></button>
+          <button class="dx-chip" type="button" data-filter-cat="Bộ chăn ga">Bộ chăn ga <span class="dx-chip__count">165</span></button>
+          <button class="dx-chip" type="button" data-filter-cat="Vỏ gối">Vỏ gối <span class="dx-chip__count">155</span></button>
+          <button class="dx-chip" type="button" data-filter-cat="Ga">Ga <span class="dx-chip__count">146</span></button>
           <button class="dx-chip" type="button" data-filter-cat="Chăn">Chăn <span class="dx-chip__count">134</span></button>
-          <button class="dx-chip" type="button" data-filter-cat="Vỏ gối">Vỏ gối <span class="dx-chip__count">124</span></button>
           <button class="dx-chip" type="button" data-filter-cat="Phụ kiện">Phụ kiện <span class="dx-chip__count">85</span></button>
           <button class="dx-chip" type="button" data-filter-cat="K-Bedding">K-Bedding <span class="dx-chip__count">83</span></button>
           <button class="dx-chip" type="button" data-filter-cat="Chăn và vỏ chăn">Chăn và vỏ chăn <span class="dx-chip__count">54</span></button>
@@ -98,10 +98,21 @@
           <button class="dx-chip" type="button" data-filter-cat="Ruột gối / Ruột chăn">Ruột gối / Ruột chăn <span class="dx-chip__count">23</span></button>
             </div>
           </div>
-          <div class="dx-filters__group">
-            <label class="dx-filters__label" for="dx-search">Tìm sản phẩm</label>
-            <input class="dx-form__input dx-search" id="dx-search" type="search"
-                   placeholder="Nhập tên hoặc mã sản phẩm…" data-search autocomplete="off">
+          <div class="dx-filters__row">
+            <div class="dx-filters__group">
+              <label class="dx-filters__label" for="dx-search">Tìm sản phẩm</label>
+              <input class="dx-form__input dx-search" id="dx-search" type="search"
+                     placeholder="Nhập tên hoặc mã sản phẩm…" data-search autocomplete="off">
+            </div>
+            <div class="dx-filters__group">
+              <label class="dx-filters__label" for="dx-sort">Sắp xếp</label>
+              <select class="dx-form__input dx-select" id="dx-sort" data-sort>
+                <option value="">Mặc định</option>
+                <option value="price-asc">Giá thấp → cao</option>
+                <option value="price-desc">Giá cao → thấp</option>
+                <option value="name-asc">Tên A → Z</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -126,17 +137,54 @@
   </main>
 
   <footer class="dx-footer">
-    <div class="dx-container dx-footer__inner">
-      <p>&copy; <span data-current-year>2026</span> Công ty TNHH Điệp Xuân. GPĐKKD 3100349022.</p>
-      <ul class="dx-footer__links">
-        <li><a href="/gioi-thieu.html">Giới thiệu</a></li>
-        <li><a href="/san-pham/">Sản phẩm</a></li>
-        <li><a href="/lien-he.html">Liên hệ</a></li>
-      </ul>
+    <div class="dx-container">
+      <div class="dx-footer__cols">
+        <div>
+          <p class="dx-footer__title">Công ty TNHH Điệp Xuân</p>
+          <p>GPĐKKD 3100349022</p>
+          <p>110 Lý Thường Kiệt, Đồng Phú, Đồng Hới, Quảng Bình</p>
+          <p>Hotline: <a href="tel:+84363089565">0363 089 565</a></p>
+        </div>
+        <div>
+          <p class="dx-footer__title">Sản phẩm</p>
+          <ul class="dx-footer__links">
+            <li><a href="/san-pham/">Tất cả sản phẩm</a></li>
+            <li><a href="/gioi-thieu.html">Giới thiệu</a></li>
+            <li><a href="/lien-he.html">Liên hệ</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="dx-footer__title">Chính sách</p>
+          <ul class="dx-footer__links">
+        <li><a href="/chinh-sach-bao-hanh.html">Chính sách bảo hành</a></li>
+        <li><a href="/chinh-sach-doi-tra.html">Chính sách đổi trả</a></li>
+        <li><a href="/chinh-sach-van-chuyen.html">Chính sách vận chuyển</a></li>
+        <li><a href="/chinh-sach-bao-mat.html">Chính sách bảo mật</a></li>
+        <li><a href="/dieu-khoan-dich-vu.html">Điều khoản dịch vụ</a></li>
+        <li><a href="/huong-dan-mua-hang.html">Hướng dẫn mua hàng</a></li>
+        <li><a href="/cau-hoi-thuong-gap.html">Câu hỏi thường gặp</a></li>
+        <li><a href="/he-thong-cua-hang.html">Hệ thống cửa hàng</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="dx-footer__inner dx-footer__inner--bottom">
+        <p>&copy; <span data-current-year>2026</span> Công ty TNHH Điệp Xuân. Bảo lưu mọi quyền.</p>
+      </div>
     </div>
   </footer>
 
-  <script src="/assets/js/main.js?v=d5a27cfb37"></script>
-  <script src="/assets/js/products.js?v=a5079983cf"></script>
+  <div class="dx-fab" data-contact-fab>
+    <div class="dx-fab__panel" data-fab-panel hidden>
+      <a class="dx-fab__item dx-fab__item--zalo" href="https://zalo.me/0911825151" rel="noopener">Zalo bán hàng 1</a>
+      <a class="dx-fab__item dx-fab__item--zalo" href="https://zalo.me/0363089565" rel="noopener">Zalo bán hàng 2</a>
+      <a class="dx-fab__item dx-fab__item--phone" href="tel:+84363089565">Gọi 0363 089 565</a>
+    </div>
+    <button class="dx-fab__main" type="button" data-fab-main
+            aria-expanded="false" aria-label="Liên hệ">Liên hệ</button>
+  </div>
+
+  <script src="/assets/js/main.js?v=ec9f216077"></script>
+  <script src="/assets/js/prefetch.js?v=78779b9bd6" defer></script>
+  <script src="/assets/js/products.js?v=ef8012d179"></script>
 </body>
 </html>

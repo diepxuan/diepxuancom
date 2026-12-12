@@ -798,3 +798,253 @@ a:focus {
 .dx-section table th {
   background: var(--dx-bg-alt);
 }
+
+/* ==========================================================================
+   Trang chi tiết: gallery, biến thể, CTA Zalo, SP liên quan
+   ========================================================================== */
+
+/* --- Gallery ------------------------------------------------------------ */
+
+.dx-gallery {
+  display: grid;
+  gap: 10px;
+}
+
+.dx-gallery__main {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border: 1px solid var(--dx-border);
+  border-radius: var(--dx-radius);
+  background: var(--dx-bg-alt);
+}
+
+.dx-gallery__main--empty {
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: var(--dx-text-muted);
+  background: repeating-linear-gradient(
+    45deg, var(--dx-bg-alt), var(--dx-bg-alt) 10px, #eef1f4 10px, #eef1f4 20px
+  );
+}
+
+.dx-gallery__thumbs {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+}
+
+.dx-thumb {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: var(--dx-bg-alt);
+  cursor: pointer;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.dx-thumb img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.dx-thumb:hover {
+  border-color: var(--dx-text-muted);
+}
+
+.dx-thumb.is-active {
+  border-color: var(--dx-primary);
+}
+
+/* --- Chọn biến thể ------------------------------------------------------ */
+
+.dx-variants {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--dx-border);
+  border-radius: var(--dx-radius);
+  background: var(--dx-bg-alt);
+}
+
+.dx-variants__label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--dx-text-muted);
+}
+
+.dx-variants__picked {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--dx-text-muted);
+}
+
+.dx-variants__picked strong {
+  color: var(--dx-text);
+}
+
+/* --- CTA Zalo / hotline ------------------------------------------------- */
+
+.dx-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.dx-btn--zalo {
+  background: #0068ff;
+  color: #fff;
+}
+
+.dx-btn--zalo:hover {
+  background: #0055d4;
+  color: #fff;
+}
+
+/* --- SP liên quan ------------------------------------------------------- */
+
+.dx-related {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--dx-border);
+}
+
+/* --- Nút liên hệ nổi ---------------------------------------------------- */
+
+.dx-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.dx-fab__main {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--dx-primary);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(27, 31, 36, .25);
+}
+
+.dx-fab__main:hover {
+  background: var(--dx-primary-dark);
+}
+
+.dx-fab__panel {
+  display: grid;
+  gap: 6px;
+  justify-items: stretch;
+}
+
+.dx-fab__panel[hidden] {
+  display: none;
+}
+
+.dx-fab__item {
+  display: block;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(27, 31, 36, .2);
+  white-space: nowrap;
+}
+
+.dx-fab__item:hover {
+  text-decoration: none;
+}
+
+.dx-fab__item--zalo {
+  background: #0068ff;
+  color: #fff;
+}
+
+.dx-fab__item--phone {
+  background: var(--dx-text);
+  color: #fff;
+}
+
+/* --- Bộ lọc: hàng ngang cho tìm kiếm + sắp xếp ------------------------- */
+
+.dx-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.dx-filters__row .dx-filters__group {
+  flex: 1 1 220px;
+}
+
+.dx-select {
+  max-width: 220px;
+  cursor: pointer;
+}
+
+/* --- Bảng cuộn ngang trên mobile --------------------------------------- */
+
+.dx-table-wrap {
+  overflow-x: auto;
+}
+
+@media (max-width: 720px) {
+  .dx-fab {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+/* --- Footer nhiều cột --------------------------------------------------- */
+
+.dx-footer__cols {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-bottom: 28px;
+}
+
+.dx-footer__title {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--dx-text);
+}
+
+.dx-footer__cols p {
+  margin: 0 0 6px;
+}
+
+.dx-footer__cols .dx-footer__links {
+  display: grid;
+  gap: 6px;
+}
+
+.dx-footer__inner--bottom {
+  padding-top: 20px;
+  border-top: 1px solid var(--dx-border);
+  font-size: 13px;
+}
+
+/* --- Tiện ích ----------------------------------------------------------- */
+
+.dx-grid--spaced {
+  margin-top: 32px;
+}

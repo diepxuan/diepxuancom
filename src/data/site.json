@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "name": "diepxuan.com",
+  "company": {
+    "name": "Công ty TNHH Điệp Xuân",
+    "short": "Điệp Xuân",
+    "tax_id": "3100349022",
+    "founded": 2006,
+    "predecessor_since": 1991,
+    "serving": ["Quảng Bình", "Quảng Trị", "Thừa Thiên Huế"]
+  },
+  "cta": {
+    "primary": "zalo",
+    "secondary": ["hotline"]
+  },
+  "zalo": [
+    { "label": "Zalo bán hàng 1", "phone": "0911825151" },
+    { "label": "Zalo bán hàng 2", "phone": "0363089565" }
+  ],
+  "hotline": {
+    "label": "Hotline",
+    "phone": "0363089565",
+    "display": "0363 089 565"
+  },
+  "hours": {
+    "open": "07:30",
+    "close": "21:00",
+    "note": "Mở cửa hằng ngày."
+  },
+  "locations": [
+    {
+      "id": "ly-thuong-kiet",
+      "name": "110 Lý Thường Kiệt",
+      "role": "Trụ sở",
+      "address": "110 Lý Thường Kiệt, Đồng Phú, Đồng Hới, Quảng Bình",
+      "phone": "0363 089 565",
+      "hours": "07:30–21:00"
+    },
+    {
+      "id": "tran-hung-dao",
+      "name": "241 Trần Hưng Đạo",
+      "role": "Showroom",
+      "address": "241 Trần Hưng Đạo, Nam Lý, Đồng Hới, Quảng Bình",
+      "phone": "0363 089 565",
+      "hours": "07:30–21:00"
+    },
+    {
+      "id": "mg15-vincom",
+      "name": "MG15 Shophouse Vincom",
+      "role": "Showroom",
+      "address": "MG15 Shophouse Vincom, Lâm Úy, Đồng Hới, Quảng Bình",
+      "phone": "0363 089 565",
+      "hours": "07:30–21:00"
+    }
+  ],
+  "brands": [
+    { "id": "dreamland", "label": "DreamLand", "url": "https://www.dreamlandvn.com/", "since": 2009, "role": "Nhà phân phối" },
+    { "id": "everon", "label": "Everon", "url": "https://everon.site/", "since": 2017, "role": "Đại lý chính hãng" },
+    { "id": "warmdream", "label": "WarmDream", "url": "https://warmdream.diepxuan.com/", "since": null, "role": "Nhãn hàng do Điệp Xuân phát triển" }
+  ],
+  "shipping": {
+    "free_from": 2000000,
+    "fee": 55000,
+    "currency": "VND"
+  },
+  "_sources": {
+    "company": "https://github.com/diepxuan/.github/blob/main/profile/README.md",
+    "zalo_hotline_hours": "site.json của diepxuan/dreamland và diepxuan/everon (giống nhau)",
+    "locations": "Hợp nhất từ 2 site con: Lý Thường Kiệt (dreamland), Trần Hưng Đạo (cả hai), MG15 Vincom (everon)",
+    "shipping": "https://everon.site/chinh-sach-van-chuyen.html"
+  }
+}
