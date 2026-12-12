@@ -1,9 +1,11 @@
 # NÂNG CẤP.md — Đối chiếu diepxuan.com với everon.site
 
-> **Trạng thái:** đề xuất, viết 2026-12-12. Chưa triển khai.
-> **Mục đích:** liệt kê những gì `everon.site` đang làm tốt hơn `diepxuan.com`,
-> kèm số đo thật và cách áp dụng. Dùng làm backlog cải tiến.
-> **Nguồn số liệu:** đo trực tiếp trên hai repo ngày 2026-12-12.
+> **Trạng thái:** đề xuất, viết 2026-12-12, bổ sung đối chiếu dreamland 2026-12-13. Chưa triển khai.
+> **Mục đích:** liệt kê những gì hai site con (`everon.site`, `dreamlandvn.com`)
+> đang làm tốt hơn `diepxuan.com`, kèm số đo thật và cách áp dụng. Dùng làm
+> backlog cải tiến.
+> **Nguồn số liệu:** đo trực tiếp trên ba repo ngày 2026-12-12 (everon) và
+> 2026-12-13 (dreamland). Xem §6 cho phần dreamland.
 
 ---
 
@@ -16,7 +18,7 @@
 | **Gate kiểm chứng** | **18.204 assertion** | 2.569 | **diepxuan** |
 | **Tự động đồng bộ** | **không có** (chạy tay) | cron 3h + PR tự động | **everon** |
 | **Tài liệu** | **8 file chuyên biệt** | 1 README | **diepxuan** |
-| Payload catalog (gzip) | **130 KB** | **32 KB** | **everon** |
+| Payload catalog (gzip) | **26,2 KB** | **32 KB** | **diepxuan** (xem §6.9) |
 | Payload tách theo SP | không | `data/product/<sku>.json` | **everon** |
 | Ảnh tự lưu trong repo | không (trỏ sang site con) | **1.944 ảnh / 55 MB** | **diepxuan** |
 | **`sitemap` `<lastmod>`** | **0** | **459** | **everon** |
@@ -71,9 +73,9 @@ Không có `.github/workflows/`. Không có PR tự động.
 
 ### 1.2 Payload 3 tầng — giảm 4× dung lượng tải
 
-**Hiện tại diepxuan:** 1 file `catalog.json` **2,4 MB** (130 KB gzip) chứa **toàn bộ** 953 SP kèm mọi biến thể, ảnh, mô tả.
+**Hiện tại diepxuan:** 1 file `data/products.json` — **228 KB thô / 26,2 KB gzip** cho 953 SP, mỗi SP 9 trường rút gọn (`k,n,s,b,p,c,cat,v`).
 
-Đo thực tế: mở trang danh mục là tải hết 130 KB gzip — dù khách chỉ xem 20 thẻ đầu.
+> **Đính chính 2026-12-13:** bản trước ghi *"catalog.json 2,4 MB (130 KB gzip)"* — **sai 5 lần**. Đo lại: 228 KB thô / 26,2 KB gzip. Tên file cũng là `products.json`, không phải `catalog.json` (log `build.mjs` in sai tên). Xem §6.9.
 
 **everon làm:** chia 3 tầng
 
@@ -83,7 +85,7 @@ Không có `.github/workflows/`. Không có PR tự động.
 | `data/product/<sku>.json` | ~2 KB | trang chi tiết — tải đúng 1 file |
 | `data/products.json` | 5,7 MB | **không phục vụ client** — nguồn sự thật cho build |
 
-**Kết quả:** 130 KB → **32 KB** (−75%) cho lần tải đầu. Trang chi tiết tải thêm 2 KB thay vì toàn bộ catalog.
+**Kết quả thật (đo lại 2026-12-13):** 26,2 KB (diepxuan) vs 32 KB (everon) vs **21,2 KB** (dreamland). diepxuan **đã nhẹ nhất** trong ba bên — việc "payload 3 tầng" giảm được **~1,2×**, không phải 4×. Giá trị còn lại của 3 tầng là **trang chi tiết không phải tải cả catalog**, không phải dung lượng lần đầu.
 
 **Cách áp cho diepxuan:** `build.mjs` đã sinh `site/` — thêm bước ghi
 `site/data/catalog.json` (trường rút gọn) + `site/data/product/<key>.json`.
@@ -191,14 +193,17 @@ everon gộp tất cả vào **1 README** — dễ tra cứu nhanh nhưng file �
 **Bài học cho everon:** tách `README.md` thành `docs/ARCHITECTURE.md`, `docs/SYNC.md`,
 `docs/SEO.md`, `docs/LESSONS.md` (bài học sự cố). Giữ README làm index.
 
-### 2.3 Không lưu ảnh trong repo (7,3 MB vs 55 MB)
+### 2.3 Không lưu ảnh trong repo (6,4 MB vs 55 MB)
 
 **Đo:**
 
 ```
-diepxuan  site/       7,3 MB   (0 ảnh — trỏ thẳng CDN site con)
+diepxuan  site/       6,4 MB   (0 ảnh — trỏ thẳng CDN site con)
 everon    docs/      55,0 MB   (1.944 ảnh tự lưu)
+dreamland docs/      55,0 MB   (1.246 ảnh gốc + 2.982 biến thể)
 ```
+
+> **Đính chính 2026-12-13:** bản trước ghi diepxuan `7,3 MB` — đo lại là **6,4 MB**.
 
 everon tự lưu ảnh để **không phụ thuộc CDN nguồn** (everon.com đổi tên file là ảnh chết).
 Đó là lựa chọn có chủ ý. Nhưng 55 MB trong git là gánh nặng clone.
@@ -313,3 +318,288 @@ Vì vậy:
   SKU đã gộp từ everon nên cũng bị mất sản phẩm.
 
 Đó là lý do việc #2 trong danh sách everon (sửa `coreSku`) có lợi cho cả hệ sinh thái.
+
+---
+
+## 6. Đối chiếu với `dreamlandvn.com` — bổ sung 2026-12-13
+
+§1 và §2 ở trên chỉ so với `everon.site`. Nhưng diepxuan kéo sản phẩm từ
+**hai** site con, và dreamland chiếm **490/953 SP (51%)**. Bỏ qua dreamland là
+bỏ qua nửa hệ thống. Phần này đo trực tiếp trên repo `dreamland`.
+
+### 6.0 Bảng số đo ba bên
+
+| Năng lực | diepxuan.com | everon.site | dreamlandvn.com | Ai hơn |
+|---|---|---|---|---|
+| Số sản phẩm | 953 | 437 | 516 | diepxuan |
+| **Catalog gzip** | **26,2 KB** | 32 KB | **21,2 KB** | **dreamland** |
+| **Byte/SP trong catalog** | **240 B** | ~75 B | 535 B | **diepxuan** |
+| **`sitemap` `<lastmod>`** | **0 / 957** | 459 / 459 | **654 / 654** | **hoà (2 site con)** |
+| **Ảnh tự lưu trong repo** | **0** (hotlink 927) | 1.944 ảnh | **1.246 ảnh + 2.982 biến thể** | **2 site con** |
+| **Biến thể kích thước ảnh** | dùng `-600` của site con | 1 cỡ | **3 cỡ `-600/-800/-88`** | **dreamland** |
+| **`width`/`height` trên `<img>`** | **1** | có | **19/19 thẻ** (trang đo) | **2 site con** |
+| **`loading="lazy"`** | **1** | có | **19/19 thẻ** | **2 site con** |
+| **Workflow CI** | **0 file** | 2 file | **2 file** | **2 site con** |
+| **`build --check`** | **không** | có | **có** | **2 site con** |
+| **Gate kiểm chứng** | **18.204** | 2.569 | 769 | **diepxuan** |
+| `skip-link` a11y | có | có | **có** | hoà |
+| `aria-current` trên nav | có | có | **có** | hoà |
+| `:focus-visible` | **0** | có | **có** | 2 site con |
+| `prefers-reduced-motion` | **0** | có | **chưa có** | everon |
+| JSON-LD mỗi trang SP | Product + Offer + Brand | 3 khối | Product + Breadcrumb + Organization | hoà |
+| Nội dung HTML khi tắt JS | **đủ** (953 trang tĩnh) | đủ | **đủ** (646 trang) | hoà |
+
+**Kết luận ngắn:** diepxuan hơn về **quy mô** (953 SP), **gate** (18.204
+assertion) và **hiệu quả catalog** (240 B/SP — tốt nhất hệ sinh thái). Hai site
+con hơn về **tự động hoá, SEO `<lastmod>`, quyền sở hữu ảnh, CLS, a11y**.
+
+---
+
+### 6.1 🔴 RỦI RO LỚN NHẤT: diepxuan HOTLINK 927 ảnh của site con
+
+**Đo từ `site/data/products.json`:**
+
+```
+cover trỏ dreamlandvn.com :  490
+cover trỏ everon.site     :  437
+cover tự lưu trong repo   :    0
+```
+
+**Ví dụ thật trong dữ liệu diepxuan đang phục vụ:**
+
+```
+https://dreamlandvn.com/assets/img/products/tp-12/cover-600.webp
+```
+
+**Vì sao đây là rủi ro nghiêm trọng, không phải "tối ưu":**
+
+| Tình huống | Hậu quả trên diepxuan |
+|---|---|
+| dreamland đổi cấu trúc thư mục ảnh | **490 ảnh chết** ngay, không cảnh báo |
+| dreamland đổi tên file (vd thêm hash) | 490 ảnh chết |
+| `thumbs.mjs` của dreamland không chạy → không có `-600` | **490 ảnh chết** — diepxuan dùng đúng biến thể `-600`, không phải ảnh gốc |
+| dreamland bật hotlink protection / chặn referer | 490 ảnh chết |
+| everon đổi host hoặc gộp SKU | 437 ảnh chết |
+
+**Điểm nguy hiểm nhất:** diepxuan dùng `cover-600.webp` — biến thể do
+`thumbs.mjs` của **dreamland** sinh ra. Tức diepxuan phụ thuộc vào một *bước
+build* của người khác, không chỉ vào file tĩnh. Ngày 2026-12-13 dreamland vừa
+đưa `thumbs.mjs` vào `sync.yml` (trước đó chạy tay) — nghĩa là trước đó, nếu
+dreamland sync xong mà quên chạy `thumbs.mjs`, **diepxuan sẽ có 490 ảnh vỡ mà
+không ai biết**.
+
+**Đo mức độ phụ thuộc:** `490/953 = 51%` ảnh của diepxuan nằm ngoài tầm kiểm
+soát của diepxuan.
+
+**Cách áp — ba lựa chọn, xếp theo mức an toàn tăng dần:**
+
+1. **Giữ hotlink nhưng thêm kiểm tra (rẻ nhất, 30 phút):** trong `check.mjs`,
+   với mọi `cover` bắt đầu bằng `http`, phát `HEAD` và đòi `200`. Chạy trong
+   CI. Đây là **tối thiểu bắt buộc** — không có nó thì ảnh chết màu không ai biết.
+
+2. **Tự lưu ảnh (an toàn nhất, ~2 giờ):** `pull.mjs` tải cover về
+   `site/assets/img/products/<sku>/`, ghi đường dẫn tương đối. Dreamland đã
+   chứng minh cách này chạy được (1.246 ảnh + 2.982 biến thể, 55 MB).
+   **Đánh đổi:** repo phình từ 6,4 MB lên ~60 MB. Nếu chọn cách này, **phải**
+   làm thêm `.gitattributes` + LFS hoặc chấp nhận clone chậm.
+
+3. **Trung gian (khuyến nghị):** hotlink nhưng trỏ **ảnh gốc** của site con
+   thay vì biến thể `-600`. Ảnh gốc là tài sản tĩnh, không phụ thuộc bước build
+   `thumbs.mjs`. Mất ~70% lợi ích dung lượng nhưng giảm một tầng phụ thuộc.
+
+> **Cảnh báo:** đừng chọn cách 1 rồi coi là xong. `HEAD` 200 chỉ bắt được ảnh
+> đã chết tại thời điểm chạy CI. Ảnh chết giữa hai lần CI vẫn lộ ra production.
+
+---
+
+### 6.2 `sitemap` `<lastmod>` — 0 trên 957 URL (dreamland có 654/654)
+
+**Đo:**
+
+```
+diepxuan    site/sitemap.xml  ->  957 <loc>,    0 <lastmod>
+dreamland   docs/sitemap.xml  ->  654 <loc>,  654 <lastmod>
+everon      docs/sitemap.xml  ->  459 <loc>,  459 <lastmod>
+```
+
+Việc này đã nêu ở §1.3 nhưng đo từ everon. **Dreamland xác nhận lại độc lập:**
+cả hai site con đều làm đúng, chỉ diepxuan thiếu. Đây là việc **rẻ nhất, lợi
+ích cao nhất** trong toàn bộ danh sách.
+
+**Cách áp:** `pull.mjs` ghi mốc thời gian từng SP vào
+`src/data/sync-state.json`; `build.mjs` đọc và ghi `<lastmod>`. Dreamland lấy
+`lastmod` từ `sync-state.last_run_at` cắt 10 ký tự — **không** dùng ngày build,
+vì ngày build đổi mỗi lần chạy sẽ làm Google tưởng trang nào cũng mới.
+
+---
+
+### 6.3 CLS: diepxuan chỉ có **1** `<img>` khai `width`/`height`
+
+**Đo trên một trang chi tiết sản phẩm của diepxuan:**
+
+```
+loading="lazy"        :  1
+width="..." height="..." :  1
+```
+
+**Dreamland (trang danh mục 19 SP):**
+
+```
+loading="lazy"           : 19
+width="600" height="600" : 19
+```
+
+**Vì sao quan trọng:** thiếu `width`/`height` → trình duyệt chưa biết ảnh cao
+bao nhiêu khi bắt đầu tải → nội dung **nhảy** khi ảnh về (CLS). Google dùng
+CLS làm tín hiệu xếp hạng. Với 953 trang sản phẩm, đây là điểm trừ trên toàn site.
+
+**Cách áp:** mọi `<img>` sinh từ template phải có `width`/`height` (hoặc
+`aspect-ratio` trong CSS). Với ảnh hotlink, diepxuan **không biết** kích thước
+thật — nên dùng khung cố định:
+
+```css
+.p-img { aspect-ratio: 1; object-fit: contain; }
+img { width: 100%; height: 100%; }
+```
+
+---
+
+### 6.4 Ảnh chữ nhật: `object-fit: cover` cắt mất sản phẩm
+
+**Số đo của dreamland (áp cho diepxuan vì 51% ảnh là của dreamland):**
+
+| Loại ảnh | Số ảnh | `cover` cắt |
+|---|---|---|
+| Vuông (±5%) | 1.082 (86,8%) | 0% |
+| Ngang 1.35–1.63 | 96 (7,7%) | **33–39%** mỗi bên |
+| Dọc 0,67 | 68 (5,5%) | **33%** trên + dưới |
+
+**164/1.246 ảnh** bị cắt ít nhất 26%. Nếu ảnh chụp cả bộ chăn ga và hai gối,
+phần bị cắt có thể là chính sản phẩm.
+
+**Dreamland đã sửa** (PR #42, 2026-12-13): `object-fit: contain` + nền mờ
+(`::before` với `blur(16px)`, `opacity .35`) lấp hai dải trống. Khung **vẫn
+vuông cố định** để lưới đều — đã thử cho khung co theo tỉ lệ thật, kết quả
+**lưới so le** (thẻ ảnh dọc 369 px cạnh thẻ vuông 277 px), xấu hơn.
+
+**Ba cạm bẫy dreamland đã gặp — diepxuan sẽ gặp y hệt nếu làm:**
+
+1. **`url()` trong CSS không resolve theo `<base href="/">`.** Nó resolve theo
+   vị trí file CSS → `/assets/css/assets/img/...` → **404**. Phải dùng đường
+   dẫn tuyệt đối `/assets/...`. `url()` chỉ dùng được khi biết chắc gốc.
+2. **Khai `aspect-ratio` ở hai nơi** (khung ngoài + khung trong) → rule sau
+   ghi đè, khung luôn `1/1` dù biến đã đặt `0.75`. Một nguồn sự thật duy nhất.
+3. **`clamp(var(--x))` trong CSS — Chrome không tính được**, trả giá trị mặc
+   định. Phải clamp trong JS rồi ghi biến.
+
+**Cách áp cho diepxuan:** vì ảnh là hotlink từ site con, diepxuan **không biết**
+ảnh nào chữ nhật. Hai lựa chọn: (a) dùng `contain` cho tất cả (an toàn, hơi
+trống với ảnh vuông), hoặc (b) `pull.mjs` đọc `w`/`h` từ `catalog.json` của
+site con — **dreamland đã có** `cover.{w,h,ratio,wide,tall}` cho 490/516 SP từ
+2026-12-13.
+
+---
+
+### 6.5 Ba biến thể ảnh — diepxuan chỉ dùng một
+
+**Đo:**
+
+```
+dreamland   -600 (thẻ, ~31 KB)  -800 (ảnh chính, ~50 KB)  -88 (thumb, ~3 KB)
+diepxuan    chỉ dùng -600 cho mọi vị trí
+```
+
+`-600` nặng gấp **~16 lần** `-88`. Trang chi tiết diepxuan tải `-600` cho cả
+ảnh thumbnail nhỏ 88 px — lãng phí băng thông.
+
+**Cách áp:** khi `pull.mjs` lấy cover, sinh thêm đường dẫn `-88` cho thumbnail
+nếu site con có. Dreamland đã sinh đủ 3 cỡ từ 2026-11 (`thumbs.mjs`), nên
+diepxuan chỉ cần đổi đuôi file.
+
+---
+
+### 6.6 Những gì `dreamland` còn KÉM diepxuan — không nên học
+
+Phải nói rõ để §6 không bị hiểu là "dreamland tốt hơn toàn diện":
+
+| Điểm | diepxuan | dreamland | Ghi chú |
+|---|---|---|---|
+| **Gate assertion** | **18.204** | 769 | diepxuan kiểm **24×** nhiều hơn. Dreamland thiếu chiều sâu kiểm dữ liệu (mọi SP có giá/ảnh/danh mục, SKU duy nhất) |
+| **Byte/SP trong catalog** | **240 B** | 535 B | Dreamland gửi 10 trường/SP, diepxuan 9 trường nhưng **khoá ngắn** (`k,n,s,b,p,c,cat,v` thay vì `id,slug,sku,name,...`). Dreamland nặng **2,2×/SP** |
+| **Ảnh trong repo** | 0 | 1.246 (55 MB) | Clone dreamland chậm. Diepxuan nhẹ nhưng đổi lại là rủi ro §6.1 |
+
+**Bài học dreamland nên lấy từ diepxuan:**
+
+1. **Khoá ngắn trong catalog** — 535 → ~300 B/SP là cải thiện 40% dung lượng
+   mà chỉ đổi tên trường. Đánh đổi: code khó đọc hơn, cần bảng ánh xạ trong tài liệu.
+2. **Tăng gate theo chiều sâu dữ liệu** — dreamland chỉ có ~11 assertion về ảnh
+   trên 1.246 ảnh. Diepxuan kiểm mọi SP × mọi thuộc tính.
+
+---
+
+### 6.7 `:focus-visible` + `prefers-reduced-motion` — diepxuan vẫn thiếu cả hai
+
+Đã nêu ở §1.5 và §3 nhưng đo lại 2026-12-13 để xác nhận **chưa làm**:
+
+```
+diepxuan    :focus-visible        ->  0
+diepxuan    prefers-reduced-motion ->  0
+dreamland   :focus-visible        ->  có
+```
+
+**30 phút, không rủi ro, làm được ngay:**
+
+```css
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+```
+
+---
+
+### 6.8 Thứ tự ưu tiên bổ sung (gộp với §4)
+
+| # | Việc | Nguồn | Công sức | Vì sao |
+|---|---|---|---|---|
+| **0** | **`HEAD` 200 cho 927 ảnh hotlink trong `check.mjs`** | §6.1 | 30 phút | **Làm trước mọi thứ** — 51% ảnh đang ngoài tầm kiểm soát |
+| 1 | `sitemap` `<lastmod>` | §1.3, §6.2 | 1–2 giờ | SEO trực tiếp, cả 2 site con đều làm |
+| 2 | `:focus-visible` + `prefers-reduced-motion` | §1.5, §6.7 | 30 phút | Rẻ, không rủi ro |
+| 3 | `width`/`height` + `aspect-ratio` cho mọi `<img>` | §6.3 | 1 giờ | CLS toàn site 953 trang |
+| 4 | `object-fit: contain` cho ảnh chữ nhật | §6.4 | 1 giờ | 164/1.246 ảnh đang bị cắt |
+| 5 | Payload 3 tầng | §1.2 | 3–4 giờ | Catalog diepxuan đã nhẹ (26 KB) → ưu tiên thấp hơn trước |
+| 6 | Tải bất tận + xếp hạng | §1.4 | 4–6 giờ | 953 SP, đáng làm |
+| 7 | `build --check` + test ảnh | §2b.1, §2b.2 | 2–3 giờ | Chặn lệch output |
+| 8 | Safety gate trong `pull.mjs` | §2b.3 | 1 giờ | **Trước** việc 9 |
+| 9 | Tự động đồng bộ | §1.1 | 1–2 ngày | Rủi ro nhất, cần 8 trước |
+| 10 | Tự lưu ảnh (hoặc chuyển sang ảnh gốc) | §6.1 | ~2 giờ | Quyết định chiến lược, không gấp |
+
+> **Thay đổi so với §4:** thêm việc #0 (kiểm ảnh hotlink) vì đây là rủi ro
+> **đang diễn ra**, không phải cải tiến. Hạ ưu tiên payload 3 tầng từ #2 xuống
+> #5 vì đo lại cho thấy catalog diepxuan chỉ **26,2 KB gzip** — không phải
+> 130 KB như ghi ở §1.2 (con số cũ đo sai, xem ghi chú dưới).
+
+---
+
+### 6.9 Ghi chú: hai con số trong tài liệu này đã đo SAI
+
+Khi đối chiếu lại 2026-12-13, phát hiện hai chỗ trong §1 và §2 cần đính chính:
+
+1. **§1.2 ghi "catalog.json 2,4 MB (130 KB gzip)"** — đo lại:
+   `site/data/products.json` = **228 KB thô / 26,2 KB gzip**. Con số 130 KB sai
+   **5 lần**. Ngoài ra tên file là `products.json` chứ không phải `catalog.json`
+   (log của `build.mjs` in "Ghi data/catalog.json…" nhưng ghi ra
+   `data/products.json` — **log sai tên file**, dễ gây nhầm khi debug).
+   → Việc "payload 3 tầng giảm 4×" thực tế chỉ còn giảm được **~1,2×**.
+
+2. **§2.3 ghi "diepxuan site/ 7,3 MB"** — đo lại: **6,4 MB**.
+   → Không đổi kết luận (diepxuan vẫn nhẹ hơn 55 MB của dreamland / 1.944 ảnh
+   everon), nhưng nên sửa số cho đúng.
+
+**Bài học quy trình:** hai con số trên được ghi mà không kèm lệnh đo. Nay mọi
+số trong §6 đều có lệnh kiểm lại được — nên chép lệnh vào PR description khi
+sửa tài liệu lần sau.
