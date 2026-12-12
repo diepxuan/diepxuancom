@@ -18,26 +18,56 @@ Xong. Không cần `systemctl reload`, không cần xoá cache.
 > người dùng tải lại trang. Asset ở `/assets/` cache 30 ngày — khi sửa CSS/JS
 > phải đổi tên file hoặc thêm query string version (xem mục 2).
 
-## 2. Cache busting cho asset
+## 2. Cache busting cho asset — TỰ ĐỘNG
 
-`/assets/*` được cache 30 ngày nên sửa CSS mà không đổi URL thì người
-dùng cũ vẫn thấy bản cũ. Hai cách:
+`/assets/*` được nginx đặt `Cache-Control: immutable, max-age=30 ngày`, và
+Cloudflare cache theo header đó. Nếu URL không đổi khi sửa file, CDN vẫn trả
+bản cũ tới 30 ngày.
 
-**Cách A — query string** (đơn giản, khuyến nghị cho quy mô hiện tại):
+**Đã gặp thật (2026-12-12):** sửa CSS thêm 6 KB cho lưới sản phẩm, file trên
+máy chủ đúng nhưng production vẫn trả bản 7.970 B cũ, `cf-cache-status: HIT`,
+`age: 10065`. Giao diện sản phẩm không có style.
+
+**Cách xử lý — build tự gắn hash nội dung:**
+
+`scripts/build.mjs` tính `sha1` của từng asset, lấy 10 ký tự đầu, gắn vào URL:
 
 ```html
-<link rel="stylesheet" href="assets/css/style.css?v=2">
-<script src="assets/js/main.js?v=2"></script>
+<link rel="stylesheet" href="/assets/css/style.css?v=cd62486afa">
+<script src="/assets/js/main.js?v=d5a27cfb37"></script>
+<script src="/assets/js/products.js?v=a5079983cf"></script>
+<script src="/assets/js/featured.js?v=6ef3ef3b29"></script>
 ```
 
-Tăng số khi sửa. Phải sửa ở **tất cả** các trang.
+Sửa CSS/JS → hash đổi → URL đổi → CDN coi là tài nguyên mới, tải bản mới.
+**Không cần làm gì thủ công.**
 
-**Cách B — đổi tên file**:
+### Kiểm chứng cache đã bust
 
 ```bash
-git mv assets/css/style.css assets/css/style-2.css
-# rồi sửa link ở tất cả các trang
+# So sánh dung lượng: local vs qua CDN phải BẰNG NHAU
+wc -c < site/assets/css/style.css
+curl -s -o /dev/null -w '%{size_download}\n' https://www.diepxuan.com/assets/css/style.css
 ```
+
+Nếu lệch → hash chưa đổi, kiểm tra lại `scripts/build.mjs` đã chạy sau khi sửa file chưa.
+
+### Nếu buộc phải purge thủ công
+
+```bash
+# Purge toàn bộ cache Cloudflare (cần API token có quyền)
+# Hoặc đơn giản: build lại để hash đổi
+node scripts/build.mjs
+```
+
+### Vì sao không dùng cách khác
+
+| Cách | Vấn đề |
+|---|---|
+| Bỏ `immutable`, giảm `max-age` | Mất lợi ích cache, tải lại mọi request |
+| Purge CDN sau mỗi deploy | Phụ thuộc quyền truy cập Cloudflare, không tự động |
+| Đổi tên file thủ công | Dễ quên, phải sửa mọi trang |
+| `?v=<ngày>` | Sửa nhiều lần trong ngày vẫn dính cache |
 
 ## 3. Kiểm tra sau deploy
 
