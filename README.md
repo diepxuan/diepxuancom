@@ -1,23 +1,36 @@
 # diepxuancom
 
-Website tĩnh của DiepXuan tại **diepxuan.com**.
+Website tổng của **Công ty TNHH Điệp Xuân** tại **diepxuan.com**.
 
-Repo này chỉ chứa HTML, CSS và JavaScript thuần — **không** PHP, không framework,
-không cơ sở dữ liệu, không bước build.
+Giới thiệu công ty, các nhãn hàng (DreamLand, Everon, WarmDream) và danh mục
+sản phẩm chăn ga gối đệm. Repo chỉ chứa HTML, CSS, JavaScript thuần —
+**không** PHP, không framework, không cơ sở dữ liệu, không bước build.
 
 ## Nội dung
 
 | Đường dẫn | Mô tả |
 |---|---|
-| `index.html` | Trang chủ |
-| `gioi-thieu.html` | Giới thiệu doanh nghiệp |
-| `san-pham.html` | Danh mục sản phẩm |
-| `lien-he.html` | Liên hệ + biểu mẫu (chưa nối backend) |
+| `index.html` | Trang chủ — công ty, 3 nhãn hàng, showroom |
+| `gioi-thieu.html` | Lịch sử công ty 1991–2024, thông tin doanh nghiệp |
+| `san-pham.html` | Danh mục sản phẩm, dẫn sang từng nhãn hàng |
+| `lien-he.html` | Showroom, hotline, thông tin công ty |
 | `404.html` | Trang báo lỗi |
 | `assets/css/style.css` | Toàn bộ stylesheet |
-| `assets/js/main.js` | Script: menu mobile, năm hiện tại, form |
+| `assets/js/main.js` | Script: menu mobile, năm hiện tại |
 | `robots.txt`, `sitemap.xml` | SEO cơ bản |
 | `docs/` | Tài liệu dự án |
+
+## Hệ sinh thái website
+
+| Site | Nhãn hàng | Repo |
+|---|---|---|
+| `diepxuan.com` | Công ty TNHH Điệp Xuân (site tổng) | repo này |
+| `dreamlandvn.com` | DreamLand | `diepxuan/dreamland` |
+| `everon.site` | Everon | `diepxuan/everon` |
+| `warmdream.diepxuan.com` | WarmDream | `diepxuan/warmdream` |
+
+> Thông tin doanh nghiệp (địa chỉ, hotline, GPĐKKD) lấy từ hồ sơ tổ chức
+> Điệp Xuân. Không tự suy diễn ngành hàng — xem `docs/CONTENT.md`.
 
 ## Chạy thử cục bộ
 
@@ -28,9 +41,6 @@ python3 -m http.server 8000
 ```
 
 Mở <http://localhost:8000/>.
-
-> Mở trực tiếp file `.html` bằng trình duyệt cũng được, nhưng nên chạy qua HTTP server
-> để đường dẫn tương đối và `404.html` hoạt động giống production.
 
 ## Cấu trúc thư mục
 
@@ -49,6 +59,7 @@ Mở <http://localhost:8000/>.
 ├── docs/
 │   ├── README.md
 │   ├── ARCHITECTURE.md
+│   ├── CONTENT.md
 │   ├── DEVELOPMENT.md
 │   ├── ENVIRONMENT.md
 │   ├── OPERATIONS.md
@@ -57,15 +68,6 @@ Mở <http://localhost:8000/>.
 ├── CLAUDE.md
 └── README.md
 ```
-
-## Trạng thái
-
-Đây là **bản khung**. Nội dung văn bản trong các trang là mẫu, cần được thay
-bằng thông tin chính thức của doanh nghiệp trước khi công bố rộng rãi.
-
-## Tài liệu
-
-Bắt đầu từ [docs/README.md](docs/README.md).
 
 ## Giấy phép
 

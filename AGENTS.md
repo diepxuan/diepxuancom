@@ -13,12 +13,13 @@ Mỗi session đọc theo đúng thứ tự dưới đây, **không chỉ đọc
 
 1. `AGENTS.md` — file này.
 2. [docs/README.md](docs/README.md) — index tài liệu.
-3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — cấu trúc site, quy ước đặt tên, điểm cần sửa đồng bộ.
-4. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — quy trình sửa/thêm trang và kiểm chứng.
-5. [docs/OPERATIONS.md](docs/OPERATIONS.md) — khi task chạm deploy, cache, log.
-6. [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) — khi task chạm cấu hình web server.
-7. [docs/SECURITY.md](docs/SECURITY.md) — khi task chạm header, form, secret.
-8. File thật sắp sửa — **không đề xuất thay đổi cho code chưa đọc**.
+3. [docs/CONTENT.md](docs/CONTENT.md) — **nguồn dữ liệu chính thức**. Không viết nội dung doanh nghiệp khi chưa đọc file này.
+4. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — cấu trúc site, quy ước đặt tên, điểm cần sửa đồng bộ.
+5. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — quy trình sửa/thêm trang và kiểm chứng.
+6. [docs/OPERATIONS.md](docs/OPERATIONS.md) — khi task chạm deploy, cache, log.
+7. [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) — khi task chạm cấu hình web server.
+8. [docs/SECURITY.md](docs/SECURITY.md) — khi task chạm header, form, secret.
+9. File thật sắp sửa — **không đề xuất thay đổi cho code chưa đọc**.
 
 Khi tài liệu xung đột, ưu tiên: chỉ dẫn mới nhất trực tiếp từ người dùng → `AGENTS.md` → `docs/SECURITY.md` → tài liệu còn lại → code hiện có.
 
@@ -189,6 +190,12 @@ không tự retry bằng flag để né sandbox.
 
 ## 11. Điều cần tránh
 
+- **Bịa thông tin doanh nghiệp.** Mọi thông tin về công ty, nhãn hàng, sản phẩm,
+  địa chỉ, hotline phải có trong `docs/CONTENT.md` hoặc hồ sơ tổ chức chính thức.
+  Không suy diễn ngành hàng từ chuỗi dịch i18n, tên cột DB, hay tên class.
+  Xem sự cố "vật tư công nghiệp" trong `docs/CONTENT.md` mục 1.
+- Đưa domain sai vào site. Everon là `everon.site`, **không phải** `everonqb.com`
+  (domain sau không có DNS công khai).
 - Đưa PHP/Magento trở lại repo này.
 - Thêm bước build khi chưa có quyết định rõ ràng.
 - Thêm dependency/CDN ngoài khi chưa cần.

@@ -1,46 +1,46 @@
 # Tài liệu dự án diepxuancom
 
-Index tài liệu cho website tĩnh diepxuan.com.
+Index tài liệu cho website tổng của Công ty TNHH Điệp Xuân.
 
 ## Tài liệu chính
 
 | File | Mô tả |
 |---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Cấu trúc site, luồng tải trang, quy ước đặt tên, asset |
-| [DEVELOPMENT.md](DEVELOPMENT.md) | Quy trình sửa nội dung, thêm trang, kiểm chứng trước khi commit |
-| [ENVIRONMENT.md](ENVIRONMENT.md) | Yêu cầu môi trường chạy thử và máy chủ web |
+| [CONTENT.md](CONTENT.md) | **Nguồn dữ liệu chính thức** — đọc trước khi viết bất kỳ nội dung nào |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Cấu trúc site, quy ước đặt tên, hệ sinh thái các site |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | Quy trình sửa nội dung, thêm trang, kiểm chứng |
+| [ENVIRONMENT.md](ENVIRONMENT.md) | Yêu cầu môi trường, cấu hình nginx |
 | [OPERATIONS.md](OPERATIONS.md) | Triển khai, cache, log, rollback |
-| [SECURITY.md](SECURITY.md) | Bề mặt tấn công của site tĩnh, header bảo mật, quản lý bí mật |
+| [SECURITY.md](SECURITY.md) | Header bảo mật, chốt chặn, sự cố |
 
 ## Tài liệu root-level
 
 | File | Mô tả |
 |---|---|
-| [../README.md](../README.md) | Giới thiệu repo, chạy thử cục bộ, cấu trúc thư mục |
+| [../README.md](../README.md) | Giới thiệu repo, hệ sinh thái site, chạy thử |
 | [../AGENTS.md](../AGENTS.md) | Quy tắc vận hành cho AI agent |
 | [../CLAUDE.md](../CLAUDE.md) | Điểm vào cho Claude Code |
 
+## Đọc theo thứ tự
+
+```
+docs/README.md (file này)
+  └─ CONTENT.md        ← nguồn sự thật về nội dung
+  └─ ARCHITECTURE.md
+  └─ DEVELOPMENT.md
+       └─ ENVIRONMENT.md / OPERATIONS.md / SECURITY.md
+```
+
 ## Nguyên tắc cập nhật tài liệu
 
-1. Thay đổi cấu trúc trang hoặc asset → cập nhật `ARCHITECTURE.md`.
-2. Thay đổi quy trình làm việc/kiểm chứng → cập nhật `DEVELOPMENT.md`.
-3. Thay đổi cách triển khai, cache, log → cập nhật `OPERATIONS.md`.
-4. Thay đổi cấu hình máy chủ web → cập nhật `ENVIRONMENT.md`.
-5. Phát hiện rủi ro bảo mật → ghi vào `SECURITY.md`.
-6. Viết tiếng Việt, ưu tiên bảng và đường dẫn file cụ thể.
+1. Thông tin doanh nghiệp mới → cập nhật `CONTENT.md` **kèm nguồn**.
+2. Thay đổi cấu trúc trang/asset → cập nhật `ARCHITECTURE.md`.
+3. Thay đổi quy trình/kiểm chứng → cập nhật `DEVELOPMENT.md`.
+4. Thay đổi deploy/cache/log → cập nhật `OPERATIONS.md`.
+5. Thay đổi cấu hình máy chủ → cập nhật `ENVIRONMENT.md`.
+6. Phát hiện rủi ro bảo mật → ghi vào `SECURITY.md`.
+7. Viết tiếng Việt, ưu tiên bảng và đường dẫn file cụ thể.
    **Không mô tả tính năng chưa có trong code.**
-
-## Cấu trúc docs
-
-```
-docs/
-├── README.md          # File này
-├── ARCHITECTURE.md    # Cấu trúc site
-├── DEVELOPMENT.md     # Phát triển
-├── ENVIRONMENT.md     # Môi trường
-├── OPERATIONS.md      # Vận hành
-└── SECURITY.md        # Bảo mật
-```
 
 ---
 

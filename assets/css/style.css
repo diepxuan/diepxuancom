@@ -414,6 +414,25 @@ a:focus {
   margin-top: 32px;
 }
 
+/* Liên kết trong card nhãn hàng */
+.dx-card__link {
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Hotline dưới danh sách showroom */
+.dx-phone {
+  margin-top: 24px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Khối prose có khoảng cách trên */
+.dx-prose--spaced {
+  margin-top: 48px;
+}
+
 /* --- Footer ------------------------------------------------------------- */
 
 .dx-footer {

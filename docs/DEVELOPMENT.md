@@ -136,6 +136,53 @@ print("OK: không có link gãy" if not missing else f"{len(missing)} link gãy"
 PY
 ```
 
+### Kiểm tra nội dung không bịa
+
+Mọi dữ kiện trên site phải có trong `docs/CONTENT.md`. Kiểm tra nhanh các từ
+khoá đã từng bị viết sai:
+
+```bash
+for w in 'vật tư công nghiệp' 'thiết bị công nghiệp' 'phụ tùng thay thế' \
+         'vật tư tiêu hao'; do
+  n=$(grep -rli "$w" *.html 2>/dev/null | wc -l)
+  printf '%-24s %s file\n' "$w" "$n"
+done
+# kỳ vọng: tất cả 0
+```
+
+### Kiểm tra link ngoài còn sống
+
+Link chết là lỗi thường gặp khi domain đổi. Ví dụ đã từng dùng
+`everonqb.com` — domain này **không có DNS công khai**.
+
+```bash
+for u in https://www.dreamlandvn.com/ https://everon.site/ \
+         https://warmdream.diepxuan.com/; do
+  printf '%-42s ' "$u"
+  curl -sk -o /dev/null -w '%{http_code}\n' -m 20 -L "$u"
+done
+```
+
+### Kiểm tra CSP (không inline style/script)
+
+```bash
+grep -rn 'style="' *.html && echo 'CÓ inline style — phá CSP' || echo 'OK'
+grep -rnE 'on(click|load|submit)=' *.html && echo 'CÓ inline handler' || echo 'OK'
+```
+
+### Kiểm tra JSON-LD
+
+```bash
+python3 - <<'PY2'
+import re, json, glob
+for f in sorted(glob.glob('*.html')):
+    h = open(f, encoding='utf-8').read()
+    for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
+        json.loads(m)
+print('JSON-LD OK')
+PY2
+```
+
 ## 6. Kiểm tra thủ công trên trình duyệt
 
 Không có test tự động cho giao diện. Trước khi báo xong, mở tối thiểu:

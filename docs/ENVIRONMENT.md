@@ -140,6 +140,11 @@ head -c 3 index.html | xxd | grep -q 'efbb bf' && echo 'CÓ BOM' || echo 'OK: kh
 | Object format Git | **SHA-256** (repo mới, khác repo cũ SHA-1) |
 | Vhost dùng chung docroot | 7: `www.diepxuan.com`, `diepxuan.com`, `portal.diepxuan.com`, `www.everonqb.com`, `everonqb.com`, `www.dreamlandvn.com`, `dreamlandvn.com` |
 
+> **Lưu ý:** `everonqb.com` có vhost trên máy chủ nhưng **không có DNS công khai** —
+> khách hàng thật không truy cập được. Domain chính thức của Everon là
+> `everon.site`. Không dùng `everonqb.com` trong link trên site.
+
+
 > Lưu ý về Git SHA-256: repo này dùng object format SHA-256. Không clone/mirror
 > nó vào một repo SHA-1 và ngược lại — Git sẽ báo
 > `fatal: mismatched algorithms: client sha1; server sha256`.
