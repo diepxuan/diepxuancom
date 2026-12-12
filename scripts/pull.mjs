@@ -77,6 +77,47 @@ function price(p) {
   return { amount: p.amount, currency: p.currency || "VND" };
 }
 
+/**
+ * Đọc kích thước ảnh WebP từ header RIFF.
+ *
+ * VÌ SAO CẦN: HTML cần width/height đúng để trình duyệt giữ chỗ trước khi
+ * ảnh tải xong (tránh nhảy layout). Ảnh DreamLand có tỉ lệ 0,66 → 1,63 nên
+ * hardcode 600×600 là sai — đã làm ảnh dọc bị cắt.
+ *
+ * media[] của hai site con KHÔNG có width/height, nên phải đọc từ file.
+ * Chỉ tải 64 byte đầu mỗi ảnh, không tải cả file.
+ */
+async function imageSize(url) {
+  try {
+    const res = await fetch(url, {
+      headers: { range: "bytes=0-63", "user-agent": "diepxuan.com-build/1.0" },
+    });
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 30) return null;
+
+    const tag = buf.subarray(12, 16).toString("ascii");
+    if (tag === "VP8X") {
+      return {
+        width: buf.readUIntLE(24, 3) + 1,
+        height: buf.readUIntLE(27, 3) + 1,
+      };
+    }
+    if (tag === "VP8 ") {
+      return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+    }
+    if (tag === "VP8L") {
+      const b = buf.subarray(21, 25);
+      return {
+        width: 1 + (((b[1] & 0x3f) << 8) | b[0]),
+        height: 1 + (((b[3] & 0xf) << 10) | (b[2] << 2) | ((b[1] & 0xc0) >> 6)),
+      };
+    }
+  } catch {
+    /* ảnh lỗi thì bỏ qua, HTML dùng tỉ lệ mặc định */
+  }
+  return null;
+}
+
 /** Chuyển src ảnh tương đối thành URL tuyệt đối trên site gốc. */
 function absolute(origin, src) {
   if (!src) return null;
@@ -229,6 +270,30 @@ async function main() {
   for (const p of products) byBrand[p.brand] = (byBrand[p.brand] || 0) + 1;
   const noPrice = products.filter((p) => !p.price).length;
   const noCover = products.filter((p) => !p.cover).length;
+
+  // Đo kích thước ảnh để HTML đặt width/height đúng (tránh nhảy layout + cắt ảnh)
+  console.log(`\nĐo kích thước ảnh (${products.length} cover)…`);
+  let sized = 0;
+  await mapLimit(products, 16, async (p) => {
+    if (!p.cover) return;
+    const dm = await imageSize(p.cover);
+    if (dm) {
+      p.coverWidth = dm.width;
+      p.coverHeight = dm.height;
+      sized++;
+    }
+  });
+  console.log(`  đo được ${sized}/${products.filter((p) => p.cover).length} ảnh bìa`);
+
+  const portraitCount = products.filter(
+    (p) => p.coverWidth && p.coverHeight && p.coverWidth / p.coverHeight < 0.9
+  ).length;
+  const landscapeCount = products.filter(
+    (p) => p.coverWidth && p.coverHeight && p.coverWidth / p.coverHeight > 1.1
+  ).length;
+  console.log(
+    `  ảnh dọc: ${portraitCount} · vuông: ${sized - portraitCount - landscapeCount} · ngang: ${landscapeCount}`
+  );
 
   await writeFile(
     path.join(DATA, "catalog.json"),

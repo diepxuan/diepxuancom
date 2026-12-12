@@ -228,6 +228,39 @@ async function main() {
     check(existsSync(path.join(SITE, slug + ".html")), `có trang ${slug}`);
   }
 
+  // --- 9f. Ảnh: width/height phải khớp tỉ lệ thật ----------------------
+  console.log("\n[9f] Kích thước ảnh");
+  const noDim = products.filter((p) => p.cover && !(p.coverWidth && p.coverHeight));
+  check(noDim.length === 0, `mọi ảnh bìa có width/height (${noDim.length} thiếu)`);
+
+  // HTML phải dùng đúng width/height, không hardcode 600x600 cho ảnh dọc
+  let badDim = 0;
+  for (const p of products.filter((x) => x.coverWidth).slice(0, 60)) {
+    const f = path.join(SITE, "san-pham", p.key, "index.html");
+    const h2 = await readFile(f, "utf8");
+    const m = h2.match(/<img class="dx-gallery__main"[^>]*width="(\d+)" height="(\d+)"/);
+    if (!m) continue;
+    if (Number(m[1]) !== p.coverWidth || Number(m[2]) !== p.coverHeight) {
+      badDim++;
+      if (badDim <= 3)
+        fail(`kích thước sai: ${p.key} HTML ${m[1]}x${m[2]} vs thật ${p.coverWidth}x${p.coverHeight}`);
+    }
+  }
+  check(badDim === 0, `HTML dùng đúng width/height thật (${badDim} sai)`);
+
+  // Không được dùng object-fit: cover cho ảnh sản phẩm (gây cắt ảnh dọc)
+  const css = await readFile(path.join(SITE, "assets", "css", "style.css"), "utf8");
+  const pcardBlock = css.match(/\.dx-pcard__img \{[^}]*\}/);
+  check(
+    !pcardBlock || !/object-fit:\s*cover/.test(pcardBlock[0]),
+    "card sản phẩm không dùng object-fit: cover"
+  );
+  const galleryBlock = css.match(/\.dx-gallery__main \{[^}]*\}/);
+  check(
+    !galleryBlock || !/object-fit:\s*cover/.test(galleryBlock[0]),
+    "ảnh chính không dùng object-fit: cover"
+  );
+
   // --- 10. Không có mã chạy phía server --------------------------------
   console.log("\n[10] Không PHP");
   const php = files.filter((f) => /\.(php|phtml)$/i.test(f));

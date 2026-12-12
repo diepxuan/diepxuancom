@@ -88,6 +88,13 @@ function zaloMessage(p, variant) {
   return bits.join(" ");
 }
 
+/** Kích thước ảnh để đặt width/height. Fallback 600×600 nếu chưa đo. */
+function imgSize(p) {
+  const w = p.coverWidth || 600;
+  const h = p.coverHeight || 600;
+  return { w, h, ratio: w / h };
+}
+
 const esc = (s) =>
   String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -373,9 +380,10 @@ function productDetailPage(p, related) {
 
   // --- Gallery: ảnh bìa + ảnh phụ, mỗi ảnh có nút chọn ---
   const allImages = [p.cover, ...(p.gallery || [])].filter(Boolean);
+  const sz = imgSize(p);
   const mainImg = allImages[0]
     ? `        <img class="dx-gallery__main" src="${esc(allImages[0])}" alt="${esc(p.name)}"
-             width="600" height="600" data-gallery-main decoding="async">`
+             width="${sz.w}" height="${sz.h}" data-gallery-main decoding="async">`
     : `        <div class="dx-gallery__main dx-gallery__main--empty">Không có ảnh</div>`;
 
   const thumbs = allImages.length > 1
@@ -522,7 +530,7 @@ ${
   r.cover
     ? `                <img class="dx-pcard__img" src="${esc(r.cover)}" alt="${esc(
         r.name
-      )}" width="600" height="600" loading="lazy" decoding="async">`
+      )}" width="${imgSize(r).w}" height="${imgSize(r).h}" loading="lazy" decoding="async">`
     : `                <div class="dx-pcard__img dx-pcard__img--empty" aria-hidden="true"></div>`
 }
                 <div class="dx-pcard__body">
@@ -851,6 +859,9 @@ async function main() {
     b: p.brand,
     p: p.price ? p.price.amount : null,
     c: p.cover,
+    // Kích thước thật để đặt width/height, tránh nhảy layout và cắt ảnh
+    w: p.coverWidth || null,
+    h: p.coverHeight || null,
     cat: p.categories,
     v: p.variantCount,
   }));
