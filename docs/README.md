@@ -8,6 +8,7 @@ Index tài liệu cho website tổng của Công ty TNHH Điệp Xuân.
 |---|---|
 | [CONTENT.md](CONTENT.md) | **Nguồn dữ liệu chính thức** — đọc trước khi viết bất kỳ nội dung nào |
 | [PRODUCTS.md](PRODUCTS.md) | Quy trình đồng bộ sản phẩm từ 2 site con |
+| [COMPARISON.md](COMPARISON.md) | **Đối chiếu chức năng** với DreamLand/Everon, lộ trình bổ sung |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Cấu trúc site, quy ước đặt tên, hệ sinh thái các site |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Quy trình sửa nội dung, thêm trang, kiểm chứng |
 | [ENVIRONMENT.md](ENVIRONMENT.md) | Yêu cầu môi trường, cấu hình nginx |
@@ -28,6 +29,7 @@ Index tài liệu cho website tổng của Công ty TNHH Điệp Xuân.
 docs/README.md (file này)
   └─ CONTENT.md        ← nguồn sự thật về nội dung
   └─ PRODUCTS.md       ← đồng bộ sản phẩm
+  └─ COMPARISON.md     ← chức năng còn thiếu + phương án
   └─ ARCHITECTURE.md
   └─ DEVELOPMENT.md
        └─ ENVIRONMENT.md / OPERATIONS.md / SECURITY.md
