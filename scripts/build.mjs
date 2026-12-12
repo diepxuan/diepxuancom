@@ -18,6 +18,7 @@
  */
 
 import { readFile, writeFile, mkdir, rm, cp } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -25,6 +26,38 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const SRC = path.join(ROOT, "src");
 const OUT = path.join(ROOT, "site");
 const SITE_URL = "https://www.diepxuan.com";
+
+/**
+ * Hash nội dung từng asset để gắn `?v=<hash>` vào URL.
+ *
+ * LÝ DO: nginx đặt Cache-Control: immutable, max-age=30 ngày cho /assets/.
+ * Cloudflare cache theo đó. Nếu sửa CSS mà URL không đổi, CDN vẫn trả bản
+ * cũ tới 30 ngày — đã gặp thật: CSS sản phẩm không xuất hiện trên production
+ * dù file trên máy chủ đã đúng.
+ */
+let ASSET = {};
+
+async function buildAssetHashes() {
+  const files = {
+    css: "assets/css/style.css",
+    main: "assets/js/main.js",
+    products: "assets/js/products.js",
+    featured: "assets/js/featured.js",
+  };
+  const out = {};
+  for (const [key, rel] of Object.entries(files)) {
+    const abs = path.join(SRC, rel);
+    if (!existsSync(abs)) continue;
+    const buf = await readFile(abs);
+    out[key] = createHash("sha1").update(buf).digest("hex").slice(0, 10);
+  }
+  return out;
+}
+
+/** Trả URL asset kèm hash nếu có. */
+function asset(key, rel) {
+  return ASSET[key] ? `${rel}?v=${ASSET[key]}` : rel;
+}
 
 const BRAND_LABEL = { dreamland: "DreamLand", everon: "Everon" };
 const BRAND_ORDER = ["dreamland", "everon"];
@@ -49,7 +82,7 @@ function head({ title, desc, canonical, ogType = "website", extra = "" }) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
   <link rel="canonical" href="${SITE_URL}${canonical}">
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="${asset("css", "/assets/css/style.css")}">
   <meta property="og:type" content="${ogType}">
   <meta property="og:site_name" content="Điệp Xuân">
   <meta property="og:locale" content="vi_VN">
@@ -106,7 +139,7 @@ function footer() {
     </div>
   </footer>
 
-  <script src="/assets/js/main.js"></script>`;
+  <script src="${asset("main", "/assets/js/main.js")}"></script>`;
 }
 
 /** Trang danh sách sản phẩm có bộ lọc client-side. */
@@ -223,7 +256,7 @@ ${header("/san-pham/")}
   </main>
 
 ${footer()}
-  <script src="/assets/js/products.js"></script>
+  <script src="${asset("products", "/assets/js/products.js")}"></script>
 </body>
 </html>
 `;
@@ -380,6 +413,10 @@ function extraDesc(p) {
 }
 
 async function main() {
+  console.log("Tính hash asset…");
+  ASSET = await buildAssetHashes();
+  console.log(`  css=${ASSET.css} main=${ASSET.main} products=${ASSET.products} featured=${ASSET.featured}`);
+
   console.log("Đọc dữ liệu…");
   const catalog = JSON.parse(await readFile(path.join(SRC, "data", "catalog.json"), "utf8"));
   const products = catalog.products;
@@ -392,12 +429,21 @@ async function main() {
   console.log("Copy assets…");
   await cp(path.join(SRC, "assets"), path.join(OUT, "assets"), { recursive: true });
 
-  // Trang tĩnh copy nguyên
+  // Trang tĩnh: copy + gắn hash asset vào URL (để bust cache CDN)
   for (const f of ["index.html", "gioi-thieu.html", "lien-he.html", "404.html"]) {
     const from = path.join(SRC, f);
-    if (existsSync(from)) {
-      await cp(from, path.join(OUT, f));
-    }
+    if (!existsSync(from)) continue;
+    let html = await readFile(from, "utf8");
+    html = html
+      .replace(/href="(\/?)assets\/css\/style\.css(\?v=[^"]*)?"/g,
+        `href="${asset("css", "/assets/css/style.css")}"`)
+      .replace(/src="(\/?)assets\/js\/main\.js(\?v=[^"]*)?"/g,
+        `src="${asset("main", "/assets/js/main.js")}"`)
+      .replace(/src="(\/?)assets\/js\/featured\.js(\?v=[^"]*)?"/g,
+        `src="${asset("featured", "/assets/js/featured.js")}"`)
+      .replace(/src="(\/?)assets\/js\/products\.js(\?v=[^"]*)?"/g,
+        `src="${asset("products", "/assets/js/products.js")}"`);
+    await writeFile(path.join(OUT, f), html);
   }
 
   // Danh sách sản phẩm

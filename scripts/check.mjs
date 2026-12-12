@@ -161,6 +161,18 @@ async function main() {
   const dupes = keys.filter((k, i) => keys.indexOf(k) !== i);
   check(dupes.length === 0, `key không trùng (${dupes.length} trùng)`);
 
+  // --- 9b. Asset có ?v=<hash> ----------------------------------------
+  console.log("\n[9b] Cache busting asset");
+  let noHash = 0;
+  for (const f of html) {
+    const h2 = await readFile(f, "utf8");
+    for (const m of h2.matchAll(/(?:href|src)="([^"]*\/assets\/[^"]+\.(?:css|js))"/g)) {
+      noHash++;
+      if (noHash <= 3) fail(`asset thiếu ?v=: ${path.relative(SITE, f)} → ${m[1]}`);
+    }
+  }
+  check(noHash === 0, `mọi asset có ?v=<hash> (${noHash} thiếu)`);
+
   // --- 10. Không có mã chạy phía server --------------------------------
   console.log("\n[10] Không PHP");
   const php = files.filter((f) => /\.(php|phtml)$/i.test(f));
