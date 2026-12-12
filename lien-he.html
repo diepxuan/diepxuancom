@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liên hệ — DiepXuan</title>
+  <meta name="description" content="Thông tin liên hệ DiepXuan.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="dx-skip-link" href="#main">Bỏ qua điều hướng</a>
+
+  <header class="dx-header">
+    <div class="dx-container dx-header__inner">
+      <a class="dx-logo" href="index.html">
+        <span class="dx-logo__mark" aria-hidden="true">DX</span>
+        <span>DiepXuan</span>
+      </a>
+
+      <button class="dx-nav__toggle" type="button" aria-expanded="false" aria-controls="dx-nav">
+        Menu
+      </button>
+
+      <nav id="dx-nav" aria-label="Điều hướng chính">
+        <ul class="dx-nav__list" data-open="false">
+          <li><a class="dx-nav__link" href="index.html">Trang chủ</a></li>
+          <li><a class="dx-nav__link" href="gioi-thieu.html">Giới thiệu</a></li>
+          <li><a class="dx-nav__link" href="san-pham.html">Sản phẩm</a></li>
+          <li><a class="dx-nav__link" href="lien-he.html" aria-current="page">Liên hệ</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dx-section">
+      <div class="dx-container">
+        <h1 class="dx-h2">Liên hệ</h1>
+        <p class="dx-subtitle">
+          Gửi yêu cầu báo giá hoặc câu hỏi kỹ thuật.
+        </p>
+
+        <div class="dx-prose">
+          <table>
+            <tbody>
+              <tr>
+                <th scope="row">Email</th>
+                <td><a href="mailto:hotro@diepxuan.com">hotro@diepxuan.com</a></td>
+              </tr>
+              <tr>
+                <th scope="row">Website</th>
+                <td>diepxuan.com</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="dx-alert">
+            Biểu mẫu dưới đây <strong>chưa được kết nối backend</strong>.
+            Gửi form sẽ không tạo ra yêu cầu nào. Vui lòng dùng email ở trên
+            cho tới khi tích hợp dịch vụ nhận form.
+          </div>
+
+          <h2>Biểu mẫu liên hệ</h2>
+          <form class="dx-form" data-contact-form novalidate>
+            <div class="dx-form__row">
+              <label class="dx-form__label" for="contact-name">Họ và tên</label>
+              <input class="dx-form__input" id="contact-name" name="name" type="text" autocomplete="name">
+            </div>
+
+            <div class="dx-form__row">
+              <label class="dx-form__label" for="contact-email">Email</label>
+              <input class="dx-form__input" id="contact-email" name="email" type="email" autocomplete="email">
+            </div>
+
+            <div class="dx-form__row">
+              <label class="dx-form__label" for="contact-message">Nội dung</label>
+              <textarea class="dx-form__textarea" id="contact-message" name="message"></textarea>
+            </div>
+
+            <div>
+              <button class="dx-btn dx-btn--primary" type="submit">Gửi</button>
+            </div>
+
+            <p class="dx-form__note" data-form-status hidden></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dx-footer">
+    <div class="dx-container dx-footer__inner">
+      <p>&copy; <span data-current-year>2026</span> DiepXuan. Bảo lưu mọi quyền.</p>
+      <ul class="dx-footer__links">
+        <li><a href="gioi-thieu.html">Giới thiệu</a></li>
+        <li><a href="san-pham.html">Sản phẩm</a></li>
+        <li><a href="lien-he.html">Liên hệ</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

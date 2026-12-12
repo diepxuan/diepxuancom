@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DiepXuan — Trang chủ</title>
+  <meta name="description" content="DiepXuan — website giới thiệu sản phẩm và dịch vụ.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="dx-skip-link" href="#main">Bỏ qua điều hướng</a>
+
+  <header class="dx-header">
+    <div class="dx-container dx-header__inner">
+      <a class="dx-logo" href="index.html">
+        <span class="dx-logo__mark" aria-hidden="true">DX</span>
+        <span>DiepXuan</span>
+      </a>
+
+      <button class="dx-nav__toggle" type="button" aria-expanded="false" aria-controls="dx-nav">
+        Menu
+      </button>
+
+      <nav id="dx-nav" aria-label="Điều hướng chính">
+        <ul class="dx-nav__list" data-open="false">
+          <li><a class="dx-nav__link" href="index.html" aria-current="page">Trang chủ</a></li>
+          <li><a class="dx-nav__link" href="gioi-thieu.html">Giới thiệu</a></li>
+          <li><a class="dx-nav__link" href="san-pham.html">Sản phẩm</a></li>
+          <li><a class="dx-nav__link" href="lien-he.html">Liên hệ</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dx-hero">
+      <div class="dx-container">
+        <h1 class="dx-hero__title">Vật tư và thiết bị công nghiệp</h1>
+        <p class="dx-hero__lead">
+          Danh mục sản phẩm, thông tin liên hệ và giới thiệu doanh nghiệp
+          trên một website tĩnh, tải nhanh và không phụ thuộc máy chủ ứng dụng.
+        </p>
+        <div class="dx-actions">
+          <a class="dx-btn dx-btn--primary" href="san-pham.html">Xem sản phẩm</a>
+          <a class="dx-btn dx-btn--ghost" href="lien-he.html">Liên hệ</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="dx-section">
+      <div class="dx-container">
+        <h2 class="dx-h2">Chúng tôi cung cấp</h2>
+        <p class="dx-subtitle">
+          Nội dung dưới đây là bản khung — sẽ được thay bằng thông tin thực tế của doanh nghiệp.
+        </p>
+
+        <div class="dx-grid">
+          <article class="dx-card">
+            <h3 class="dx-card__title">Danh mục sản phẩm</h3>
+            <p class="dx-card__text">
+              Giới thiệu nhóm vật tư, thiết bị theo từng nhóm hàng và ứng dụng.
+            </p>
+          </article>
+
+          <article class="dx-card">
+            <h3 class="dx-card__title">Tư vấn kỹ thuật</h3>
+            <p class="dx-card__text">
+              Hỗ trợ lựa chọn vật tư phù hợp với nhu cầu và điều kiện vận hành.
+            </p>
+          </article>
+
+          <article class="dx-card">
+            <h3 class="dx-card__title">Cung ứng</h3>
+            <p class="dx-card__text">
+              Cung cấp hàng hoá theo đơn đặt hàng, kèm chứng từ và thông tin xuất xứ.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="dx-section dx-section--alt">
+      <div class="dx-container">
+        <h2 class="dx-h2">Về website này</h2>
+        <p class="dx-subtitle">
+          Đây là website tĩnh. Nội dung được viết trực tiếp trong các file HTML,
+          không có cơ sở dữ liệu và không có chức năng giỏ hàng.
+        </p>
+
+        <div class="dx-alert">
+          Để cập nhật nội dung, sửa file HTML tương ứng rồi commit và push.
+          Xem <a href="docs/DEVELOPMENT.md">hướng dẫn phát triển</a>.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dx-footer">
+    <div class="dx-container dx-footer__inner">
+      <p>&copy; <span data-current-year>2026</span> DiepXuan. Bảo lưu mọi quyền.</p>
+      <ul class="dx-footer__links">
+        <li><a href="gioi-thieu.html">Giới thiệu</a></li>
+        <li><a href="san-pham.html">Sản phẩm</a></li>
+        <li><a href="lien-he.html">Liên hệ</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
