@@ -1,10 +1,20 @@
 /* ==========================================================================
-   diepxuan.com — script chính
-   Không cần build. Sửa trực tiếp file này.
+   diepxuan.com — script dùng chung
+   - Năm hiện tại ở footer
+   - Menu mobile
+   - Nút liên hệ nổi (Zalo + hotline)
    ========================================================================== */
 
 (function () {
   "use strict";
+
+  function setupCurrentYear() {
+    var nodes = document.querySelectorAll("[data-current-year]");
+    var year = String(new Date().getFullYear());
+    Array.prototype.forEach.call(nodes, function (node) {
+      node.textContent = year;
+    });
+  }
 
   function setupNavToggle() {
     var toggle = document.querySelector(".dx-nav__toggle");
@@ -18,35 +28,43 @@
     });
   }
 
-  function setupContactForm() {
-    var form = document.querySelector("[data-contact-form]");
-    if (!form) return;
+  /* Nút liên hệ nổi: đọc cấu hình từ thẻ meta thay vì inline JS (CSP) */
+  function setupContactFab() {
+    var fab = document.querySelector("[data-contact-fab]");
+    if (!fab) return;
 
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
+    var main = fab.querySelector("[data-fab-main]");
+    var panel = fab.querySelector("[data-fab-panel]");
 
-      var status = form.querySelector("[data-form-status]");
-      if (!status) return;
+    function setOpen(open) {
+      if (!panel) return;
+      panel.hidden = !open;
+      if (main) main.setAttribute("aria-expanded", open ? "true" : "false");
+    }
 
-      // Chưa có backend: biểu mẫu chỉ hiển thị hướng dẫn liên hệ trực tiếp.
-      status.hidden = false;
-      status.textContent =
-        "Biểu mẫu chưa được kết nối. Vui lòng gửi email tới hotro@diepxuan.com.";
+    if (main) {
+      main.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = main.getAttribute("aria-expanded") === "true";
+        setOpen(!open);
+      });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setOpen(false);
     });
-  }
 
-  function setupCurrentYear() {
-    var nodes = document.querySelectorAll("[data-current-year]");
-    var year = String(new Date().getFullYear());
-    Array.prototype.forEach.call(nodes, function (node) {
-      node.textContent = year;
+    document.addEventListener("click", function (e) {
+      if (!fab.contains(e.target)) setOpen(false);
     });
+
+    setOpen(false);
   }
 
   function init() {
-    setupNavToggle();
-    setupContactForm();
     setupCurrentYear();
+    setupNavToggle();
+    setupContactFab();
   }
 
   if (document.readyState === "loading") {

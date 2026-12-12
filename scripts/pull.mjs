@@ -77,19 +77,44 @@ function price(p) {
   return { amount: p.amount, currency: p.currency || "VND" };
 }
 
-/** Đổi src ảnh tương đối thành URL tuyệt đối trên site gốc. */
-function absoluteCover(origin, media, preferred) {
-  if (!Array.isArray(media)) return null;
-  const cover = media.find((m) => m && m.role === "cover") || media[0];
-  if (!cover || !cover.src) return null;
-  const src = cover.src.startsWith("http")
-    ? cover.src
-    : `${origin}/${cover.src.replace(/^\/+/, "")}`;
-  // Ưu tiên biến thể nhẹ hơn nếu có
-  if (preferred && src.endsWith("cover.webp")) {
-    return src.replace(/cover\.webp$/, preferred);
+/** Chuyển src ảnh tương đối thành URL tuyệt đối trên site gốc. */
+function absolute(origin, src) {
+  if (!src) return null;
+  return src.startsWith("http") ? src : `${origin}/${src.replace(/^\/+/, "")}`;
+}
+
+/**
+ * Lấy TOÀN BỘ ảnh của sản phẩm, không chỉ cover.
+ *
+ * DreamLand có 3 biến thể kích thước mỗi ảnh (-88 thumb, -800 chính, gốc),
+ * nên chỉ lấy bản phù hợp từng ngữ cảnh thay vì tải hết.
+ */
+function buildMedia(origin, media, coverSize) {
+  if (!Array.isArray(media)) return { cover: null, gallery: [] };
+
+  const items = media
+    .filter((m) => m && m.src)
+    .map((m) => ({
+      role: m.role || "gallery",
+      src: absolute(origin, m.src),
+      alt: m.alt || "",
+    }));
+
+  const coverItem = items.find((m) => m.role === "cover") || items[0];
+  let cover = coverItem ? coverItem.src : null;
+
+  // Dùng biến thể nhẹ hơn cho cover nếu có
+  if (cover && coverSize && cover.endsWith("cover.webp")) {
+    cover = cover.replace(/cover\.webp$/, coverSize);
   }
-  return src;
+
+  // Gallery: bỏ ảnh cover, giữ phần còn lại
+  const gallery = items
+    .filter((m) => m.role !== "cover")
+    .map((m) => m.src)
+    .slice(0, 8);
+
+  return { cover, gallery };
 }
 
 async function pullBrand(src) {
@@ -143,7 +168,7 @@ async function pullBrand(src) {
   const products = list.map((p, i) => {
     const d = details[i] || {};
     const catIds = p.category_ids || d.category_ids || [];
-    const cover = absoluteCover(src.origin, d.media || [], src.coverSize);
+    const media = buildMedia(src.origin, d.media || [], src.coverSize);
     return {
       key: `${src.brand}-${p.id}`,
       brand: src.brand,
@@ -163,12 +188,16 @@ async function pullBrand(src) {
         setType: v.set_type || null,
         price: price(v.price),
         compareAtPrice: price(v.compare_at_price),
+        stock: typeof v.stock === "number" ? v.stock : null,
         status: v.status || null,
       })),
       material: (d.attributes || p.attributes || {}).material || null,
       colors: (d.attributes || p.attributes || {}).colors || [],
+      pattern: (d.attributes || p.attributes || {}).pattern || null,
       originCountry: (d.attributes || p.attributes || {}).origin || null,
-      cover,
+      description: (d.description || "").trim() || null,
+      cover: media.cover,
+      gallery: media.gallery,
       sourceUrl: `${src.origin}/san-pham/${encodeURIComponent(src.detailKey(p))}/`,
     };
   });

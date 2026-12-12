@@ -14,7 +14,7 @@
   var emptyEl = document.querySelector("[data-empty]");
   var searchEl = document.querySelector("[data-search]");
 
-  var state = { brand: "", cat: "", q: "", all: [], shown: 0 };
+  var state = { brand: "", cat: "", q: "", sort: "", all: [], shown: 0 };
   var PAGE = 60;
 
   var BRAND_LABEL = { dreamland: "DreamLand", everon: "Everon" };
@@ -58,6 +58,25 @@
     );
   }
 
+  function sorted(list) {
+    if (!state.sort) return list;
+    var copy = list.slice();
+    if (state.sort === "price-asc") {
+      copy.sort(function (a, b) {
+        return (a.p == null ? Infinity : a.p) - (b.p == null ? Infinity : b.p);
+      });
+    } else if (state.sort === "price-desc") {
+      copy.sort(function (a, b) {
+        return (b.p == null ? -Infinity : b.p) - (a.p == null ? -Infinity : a.p);
+      });
+    } else if (state.sort === "name-asc") {
+      copy.sort(function (a, b) {
+        return String(a.n || "").localeCompare(String(b.n || ""), "vi");
+      });
+    }
+    return copy;
+  }
+
   function matches(p) {
     if (state.brand && p.b !== state.brand) return false;
     if (state.cat && (p.cat || []).indexOf(state.cat) === -1) return false;
@@ -74,7 +93,7 @@
   }
 
   function render(reset) {
-    var list = state.all.filter(matches);
+    var list = sorted(state.all.filter(matches));
     state.shown = reset ? Math.min(PAGE, list.length) : Math.min(state.shown + PAGE, list.length);
 
     grid.innerHTML = list.slice(0, state.shown).map(card).join("");
@@ -119,6 +138,15 @@
   function init() {
     bindChips("brand", "brand");
     bindChips("cat", "cat");
+
+    var sortEl = document.querySelector("[data-sort]");
+    if (sortEl) {
+      sortEl.addEventListener("change", function () {
+        state.sort = sortEl.value;
+        state.shown = 0;
+        render(true);
+      });
+    }
 
     if (searchEl) {
       var t;
