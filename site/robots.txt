@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Disallow: /docs/
+
+Sitemap: https://www.diepxuan.com/sitemap.xml

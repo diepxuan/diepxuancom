@@ -42,7 +42,7 @@ include /etc/nginx/snippets/magento-nginx.conf;
 Nội dung snippet chính:
 
 ```nginx
-root $MAGE_ROOT;
+root $MAGE_ROOT/site;
 index index.html;
 charset UTF-8;
 autoindex off;
@@ -133,7 +133,8 @@ head -c 3 index.html | xxd | grep -q 'efbb bf' && echo 'CÓ BOM' || echo 'OK: kh
 | Hạng mục | Giá trị |
 |---|---|
 | Host | `web.diepxuan.corp` |
-| Đường dẫn repo | `/var/www/magento` (docroot, tên thư mục giữ nguyên từ thời Magento) |
+| Đường dẫn repo | `/var/www/magento` |
+| Docroot (output) | `/var/www/magento/site` — sinh bởi `scripts/build.mjs` |
 | Web server | Nginx 1.22.1 |
 | TLS | Let's Encrypt (certbot, tự gia hạn) |
 | Remote git | `git@github.com:diepxuan/diepxuancom.git` |

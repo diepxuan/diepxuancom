@@ -3,8 +3,9 @@
 Website tổng của **Công ty TNHH Điệp Xuân** tại **diepxuan.com**.
 
 Giới thiệu công ty, các nhãn hàng (DreamLand, Everon, WarmDream) và danh mục
-sản phẩm chăn ga gối đệm. Repo chỉ chứa HTML, CSS, JavaScript thuần —
-**không** PHP, không framework, không cơ sở dữ liệu, không bước build.
+sản phẩm chăn ga gối đệm. Site tĩnh HTML/CSS/JS thuần — **không** PHP,
+không framework, không cơ sở dữ liệu. Có bước build nhẹ bằng Node (không
+dependency) để sinh 953 trang sản phẩm từ dữ liệu 2 site con.
 
 ## Nội dung
 
@@ -12,11 +13,15 @@ sản phẩm chăn ga gối đệm. Repo chỉ chứa HTML, CSS, JavaScript thu�
 |---|---|
 | `index.html` | Trang chủ — công ty, 3 nhãn hàng, showroom |
 | `gioi-thieu.html` | Lịch sử công ty 1991–2024, thông tin doanh nghiệp |
-| `san-pham.html` | Danh mục sản phẩm, dẫn sang từng nhãn hàng |
+| `san-pham/` | Danh mục 953 sản phẩm + bộ lọc |
+| `san-pham/<key>/` | 953 trang chi tiết sản phẩm (sinh tự động) |
 | `lien-he.html` | Showroom, hotline, thông tin công ty |
 | `404.html` | Trang báo lỗi |
-| `assets/css/style.css` | Toàn bộ stylesheet |
-| `assets/js/main.js` | Script: menu mobile, năm hiện tại |
+| `src/` | **Nguồn** — sửa tay (HTML, CSS, JS, data) |
+| `site/` | **Output** — sinh bởi `scripts/build.mjs`, không sửa tay |
+| `scripts/pull.mjs` | Tải 953 sản phẩm từ 2 site con |
+| `scripts/build.mjs` | Sinh `site/` từ `src/` |
+| `scripts/check.mjs` | Cổng kiểm chứng (18.000+ assertion) |
 | `robots.txt`, `sitemap.xml` | SEO cơ bản |
 | `docs/` | Tài liệu dự án |
 
@@ -34,10 +39,11 @@ sản phẩm chăn ga gối đệm. Repo chỉ chứa HTML, CSS, JavaScript thu�
 
 ## Chạy thử cục bộ
 
-Không cần cài đặt gì ngoài Python 3:
-
 ```bash
-python3 -m http.server 8000
+node scripts/pull.mjs      # tải dữ liệu 2 site con (lần đầu)
+node scripts/build.mjs     # sinh site/
+node scripts/check.mjs     # kiểm chứng
+python3 -m http.server 8000 --directory site
 ```
 
 Mở <http://localhost:8000/>.

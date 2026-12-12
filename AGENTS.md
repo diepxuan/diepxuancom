@@ -41,12 +41,13 @@ tĩnh là có chủ ý — **không** đưa PHP trở lại.
 
 | Được sửa | Không sửa |
 |---|---|
-| `*.html` ở root | Bất kỳ file `.php` nào (không được tạo mới) |
-| `assets/css/**`, `assets/js/**` | `LICENSE` (trừ khi được giao) |
-| `docs/**`, `README.md`, `AGENTS.md`, `CLAUDE.md` | `.git/**` |
-| `robots.txt`, `sitemap.xml` | File ngoài repo |
+| `src/**` — HTML, CSS, JS, data | **`site/**` — OUTPUT sinh tự động** |
+| `scripts/**` | Bất kỳ file `.php` nào (không được tạo mới) |
+| `docs/**`, `README.md`, `AGENTS.md`, `CLAUDE.md` | `LICENSE` (trừ khi được giao) |
+| | `.git/**`, `src/data/product/` (cache) |
 
-Không sửa `node_modules/`, `dist/` (không tồn tại và không nên tạo).
+**Quy tắc quan trọng:** `site/` là output — sửa tay sẽ bị mất ở lần build sau.
+Muốn đổi nội dung: sửa `src/`, rồi chạy `node scripts/build.mjs`.
 
 ## 3. Trước khi code
 
@@ -104,21 +105,14 @@ Không sửa `node_modules/`, `dist/` (không tồn tại và không nên tạo)
 ## 6. Kiểm chứng bắt buộc
 
 ```bash
-# HTML parse hợp lệ
-python3 -c "
-from html.parser import HTMLParser
-import glob,sys
-[HTMLParser().feed(open(f,encoding='utf-8').read()) for f in glob.glob('*.html')]
-print('HTML OK')
-"
-
-# sitemap.xml hợp lệ
-python3 -c "import xml.dom.minidom;xml.dom.minidom.parse('sitemap.xml');print('XML OK')"
-
-# không còn tham chiếu PHP
-grep -rniE '\.php|magento' --include='*.html' --include='*.js' --include='*.css' . \
-  && echo 'CẢNH BÁO: còn tham chiếu PHP' || echo 'OK: sạch PHP'
+node scripts/check.mjs    # 18.000+ assertion — gate bắt buộc
 ```
+
+Script kiểm: HTML parse, CSP (không inline), đúng 1 `<h1>`, JSON-LD hợp lệ,
+link nội bộ không gãy, sitemap khớp số trang, ảnh đúng origin, giá hợp lệ,
+key không trùng, không file PHP.
+
+Kỳ vọng: `✓ 18203 kiểm tra PASS / 0 FAIL`.
 
 Với mọi thay đổi giao diện, phải **chạy thử và mở trên trình duyệt**:
 
@@ -206,13 +200,13 @@ không tự retry bằng flag để né sandbox.
 
 ## 12. Definition of Done & báo cáo
 
-- [ ] Chỉ sửa file trong phạm vi.
-- [ ] HTML parse pass cho mọi file đã sửa.
-- [ ] `sitemap.xml` parse pass và đã cập nhật (nếu thêm/bớt trang).
-- [ ] Không còn tham chiếu `.php` / Magento.
-- [ ] Không có link nội bộ gãy.
-- [ ] Đã mở trình duyệt kiểm tra trang bị ảnh hưởng.
-- [ ] Tài liệu liên quan đã cập nhật.
+- [ ] Chỉ sửa `src/**`, `scripts/**`, `docs/**` — **không sửa `site/**`**.
+- [ ] Đã chạy `node scripts/build.mjs` sau khi sửa `src/`.
+- [ ] `node scripts/check.mjs` → **0 FAIL**.
+- [ ] Đã chạy `node scripts/pull.mjs` nếu cần dữ liệu sản phẩm mới.
+- [ ] Đã kiểm tra thủ công `/san-pham/`: lọc nhãn hàng, lọc danh mục, tìm kiếm.
+- [ ] Đã mở một trang chi tiết sản phẩm, ảnh hiển thị được.
+- [ ] Tài liệu liên quan đã cập nhật (`ARCHITECTURE.md`, `PRODUCTS.md`).
 - [ ] Báo cáo: file đổi, lệnh kiểm chứng, kết quả, giả định/việc còn lại.
 
 ## 13. Tham chiếu nhanh
