@@ -7,7 +7,7 @@ Quy trình sửa nội dung, thêm trang và kiểm chứng trước khi commit.
 Không cần cài dependency. Dùng Python 3 có sẵn:
 
 ```bash
-cd /var/www/diepxuancom
+cd /var/www/magento
 python3 -m http.server 8000
 ```
 

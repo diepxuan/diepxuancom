@@ -20,44 +20,70 @@ Trên máy chủ hiện tại, `python3 --version` phải trả về 3.x.
 
 ## 2. Cấu hình máy chủ web (Nginx)
 
-Ví dụ cấu hình docroot tối thiểu:
+Cấu hình đang chạy gồm **3 file**, không phải một:
+
+| File | Vai trò |
+|---|---|
+| `/etc/nginx/sites-enabled/<domain>` | Vhost: `listen`, TLS, `server_name`, include |
+| `/etc/nginx/snippets/magento-nginx.conf` | Định tuyến, cache, chốt chặn |
+| `/etc/nginx/snippets/magento-headers.conf` | Header bảo mật dùng chung |
+
+> Tên file giữ chữ `magento` vì 7 vhost đã trỏ tới đường dẫn này từ trước.
+> Nội dung bên trong là cấu hình site tĩnh thuần, **không** còn PHP-FPM.
+
+Vhost cha cần đúng 3 dòng:
 
 ```nginx
-server {
-    listen 443 ssl;
-    server_name www.diepxuan.com;
-
-    root /var/www/diepxuancom;
-    index index.html;
-
-    ssl_certificate     /etc/letsencrypt/live/www.diepxuan.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/www.diepxuan.com/privkey.pem;
-
-    location / {
-        try_files $uri $uri/ $uri.html =404;
-    }
-
-    error_page 404 /404.html;
-
-    # Cache asset dài hạn; HTML không cache để sửa là thấy ngay
-    location /assets/ {
-        expires 30d;
-        add_header Cache-Control "public, immutable";
-    }
-
-    location ~* \.html$ {
-        expires -1;
-        add_header Cache-Control "no-cache";
-    }
-
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header X-Frame-Options "SAMEORIGIN" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-}
+set $MAGE_ROOT /var/www/magento;
+set $MAGE_DEBUG_SHOW_ARGS 0;
+include /etc/nginx/snippets/magento-nginx.conf;
 ```
 
-Lưu ý về `try_files`: cho phép truy cập `/san-pham` không cần đuôi `.html`,
-đồng thời vẫn trả `404.html` cho đường dẫn sai.
+Nội dung snippet chính:
+
+```nginx
+root $MAGE_ROOT;
+index index.html;
+charset UTF-8;
+autoindex off;
+server_tokens off;
+
+include /etc/nginx/snippets/magento-headers.conf;
+
+location / {
+    try_files $uri $uri/ $uri.html =404;
+}
+
+error_page 404 /404.html;
+location = /404.html { internal; }
+
+location ~* \.html$ {
+    include /etc/nginx/snippets/magento-headers.conf;
+    add_header Cache-Control "no-cache, must-revalidate" always;
+}
+
+location /assets/ {
+    include /etc/nginx/snippets/magento-headers.conf;
+    add_header Cache-Control "public, max-age=2592000, immutable" always;
+    access_log off;
+}
+
+location ~ /\.                    { deny all; }
+location ~* \.(php|phtml|sql|log)$ { deny all; }
+location ^~ /docs/                { deny all; }
+```
+
+`try_files $uri $uri.html =404` cho phép truy cập `/san-pham` không cần đuôi
+`.html`, đồng thời vẫn trả `404.html` cho đường dẫn sai.
+
+### Hai bẫy khi sửa cấu hình này
+
+1. **`add_header` ở `location` ghi đè cấp cha.** Nếu thêm `add_header` vào một
+   `location` mà không include lại `magento-headers.conf`, toàn bộ header bảo mật
+   sẽ mất ở location đó. Đây là lý do tách file header riêng.
+2. **Không dùng `expires` cùng `add_header Cache-Control`.** Cả hai đều sinh
+   header `Cache-Control`, kết quả là header bị lặp. Chỉ dùng `add_header`.
+
 
 ## 3. Bảng so sánh với hệ thống cũ
 
@@ -107,15 +133,17 @@ head -c 3 index.html | xxd | grep -q 'efbb bf' && echo 'CÓ BOM' || echo 'OK: kh
 | Hạng mục | Giá trị |
 |---|---|
 | Host | `web.diepxuan.corp` |
-| Đường dẫn repo | `/var/www/diepxuancom` |
+| Đường dẫn repo | `/var/www/magento` (docroot, tên thư mục giữ nguyên từ thời Magento) |
 | Web server | Nginx 1.22.1 |
 | TLS | Let's Encrypt (certbot, tự gia hạn) |
 | Remote git | `git@github.com:diepxuan/diepxuancom.git` |
 | Object format Git | **SHA-256** (repo mới, khác repo cũ SHA-1) |
+| Vhost dùng chung docroot | 7: `www.diepxuan.com`, `diepxuan.com`, `portal.diepxuan.com`, `www.everonqb.com`, `everonqb.com`, `www.dreamlandvn.com`, `dreamlandvn.com` |
 
 > Lưu ý về Git SHA-256: repo này dùng object format SHA-256. Không clone/mirror
 > nó vào một repo SHA-1 và ngược lại — Git sẽ báo
 > `fatal: mismatched algorithms: client sha1; server sha256`.
+
 
 ---
 

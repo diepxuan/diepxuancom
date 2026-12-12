@@ -8,7 +8,7 @@ Site tĩnh: deploy = cập nhật file trong docroot. Không có bước build,
 không có migration, không cần restart service.
 
 ```bash
-cd /var/www/diepxuancom
+cd /var/www/magento
 git pull origin main
 ```
 
@@ -92,7 +92,7 @@ awk '$9 == 404 {print $7}' /var/log/nginx/access.log | sort | uniq -c | sort -rn
 Vì deploy là `git pull`, rollback là quay lại commit trước:
 
 ```bash
-cd /var/www/diepxuancom
+cd /var/www/magento
 git log --oneline -5                 # xác định commit tốt
 git revert <commit-xau>              # tạo commit đảo ngược
 git push origin main
@@ -126,8 +126,8 @@ Xem cấu hình mẫu đầy đủ trong [ENVIRONMENT.md](ENVIRONMENT.md#2-cấu
 
 | Hiện tượng | Nguyên nhân | Xử lý |
 |---|---|---|
-| `403 Forbidden` | Quyền file/thư mục sai | `chown -R www-data:www-data /var/www/diepxuancom` |
-| `404` toàn bộ | `root` trong vhost trỏ sai | Kiểm tra `root /var/www/diepxuancom;` và `nginx -t` |
+| `403 Forbidden` | Quyền file/thư mục sai | `chown -R www-data:www-data /var/www/magento` |
+| `404` toàn bộ | `root` trong vhost trỏ sai | Kiểm tra `root /var/www/magento;` và `nginx -t` |
 | CSS không cập nhật | Cache 30 ngày ở `/assets/` | Tăng `?v=N` hoặc đổi tên file |
 | Trang cũ vẫn hiện | Trình duyệt cache HTML | `expires -1` cho `.html`, hard reload |
 | Sửa xong vẫn như cũ | Chưa `git pull` trên server | `git pull origin main` |

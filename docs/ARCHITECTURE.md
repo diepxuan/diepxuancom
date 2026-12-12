@@ -11,7 +11,7 @@ Trình duyệt
 Nginx (hoặc bất kỳ web server tĩnh)
     │  đọc file từ docroot
     ▼
-/var/www/diepxuancom/san-pham.html  →  trả nguyên văn
+/var/www/magento/san-pham.html  →  trả nguyên văn
     │
     ├─ assets/css/style.css
     └─ assets/js/main.js
