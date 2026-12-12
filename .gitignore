@@ -20,6 +20,10 @@ tmp/
 # Log cục bộ
 *.log
 
-# Lưu ý: KHÔNG ignore *.php
+# Cache dữ liệu tải từ 2 site con — tái tạo bằng `node scripts/pull.mjs`
+# Không commit: 7,2 MB và thay đổi mỗi lần sync.
+src/data/product/
+
+# Ghi chú: KHÔNG ignore *.php
 # File PHP xuất hiện trong repo này là dấu hiệu bất thường và phải
 # hiển thị trong `git status` để phát hiện kịp thời. Xem docs/SECURITY.md.

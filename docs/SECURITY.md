@@ -41,7 +41,7 @@ add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "SAMEORIGIN" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;
-add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" always;
+add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https://dreamlandvn.com https://everon.site; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" always;
 ```
 
 Kiểm chứng:
@@ -64,8 +64,10 @@ phụ đều chạy HTTPS — HSTS có thể khoá truy cập HTTP vĩnh viễn 
 
 ### Content-Security-Policy
 
-Site tự chứa hoàn toàn (không CDN, không inline script, không inline style),
-nên CSP đặt chặt. Đã kiểm chứng không còn `style="` trong HTML:
+Site **không** tự chứa hoàn toàn: ảnh sản phẩm tải trực tiếp từ
+`dreamlandvn.com` và `everon.site` (xem `docs/ARCHITECTURE.md` mục 3), nên
+`img-src` phải liệt kê hai origin đó. Ngoài ra không inline script/style,
+không CDN nào khác. Đã kiểm chứng không còn `style="` trong HTML:
 
 ```bash
 grep -rn 'style="' *.html    # kỳ vọng: không có kết quả

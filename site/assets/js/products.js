@@ -1,0 +1,158 @@
+/* ==========================================================================
+   diepxuan.com — bộ lọc sản phẩm (trang /san-pham/)
+   Dữ liệu: /data/products.json (sinh từ scripts/build.mjs)
+   Không thư viện ngoài, không inline script (giữ CSP chặt).
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  var grid = document.querySelector("[data-product-grid]");
+  if (!grid) return;
+
+  var countEl = document.querySelector("[data-result-count]");
+  var emptyEl = document.querySelector("[data-empty]");
+  var searchEl = document.querySelector("[data-search]");
+
+  var state = { brand: "", cat: "", q: "", all: [], shown: 0 };
+  var PAGE = 60;
+
+  var BRAND_LABEL = { dreamland: "DreamLand", everon: "Everon" };
+
+  function vnd(n) {
+    if (typeof n !== "number" || n <= 0) return "Liên hệ";
+    return n.toLocaleString("vi-VN") + "₫";
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function card(p) {
+    var href = "/san-pham/" + encodeURIComponent(p.k) + "/";
+    var img = p.c
+      ? '<img class="dx-pcard__img" src="' + esc(p.c) + '" alt="' + esc(p.n) +
+        '" width="600" height="600" loading="lazy" decoding="async">'
+      : '<div class="dx-pcard__img dx-pcard__img--empty" aria-hidden="true"></div>';
+
+    var price = p.p
+      ? '<span class="dx-pcard__price">' + vnd(p.p) + "</span>"
+      : '<span class="dx-pcard__price dx-pcard__price--contact">Liên hệ</span>';
+
+    return (
+      '<article class="dx-pcard">' +
+      '<a class="dx-pcard__link" href="' + href + '">' +
+      img +
+      '<div class="dx-pcard__body">' +
+      '<span class="dx-pcard__brand">' + esc(BRAND_LABEL[p.b] || p.b) + "</span>" +
+      '<h2 class="dx-pcard__name">' + esc(p.n) + "</h2>" +
+      '<span class="dx-pcard__sku">' + esc(p.s) + "</span>" +
+      '<span class="dx-pcard__meta">' + price +
+      (p.v > 0 ? ' <span class="dx-pcard__variants">' + p.v + " loại</span>" : "") +
+      "</span>" +
+      "</div></a></article>"
+    );
+  }
+
+  function matches(p) {
+    if (state.brand && p.b !== state.brand) return false;
+    if (state.cat && (p.cat || []).indexOf(state.cat) === -1) return false;
+    if (state.q) {
+      var q = state.q;
+      if (
+        (p.n || "").toLowerCase().indexOf(q) === -1 &&
+        (p.s || "").toLowerCase().indexOf(q) === -1
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function render(reset) {
+    var list = state.all.filter(matches);
+    state.shown = reset ? Math.min(PAGE, list.length) : Math.min(state.shown + PAGE, list.length);
+
+    grid.innerHTML = list.slice(0, state.shown).map(card).join("");
+
+    if (countEl) {
+      countEl.textContent = list.length + " sản phẩm";
+    }
+    if (emptyEl) {
+      emptyEl.hidden = list.length !== 0;
+    }
+
+    var more = document.querySelector("[data-load-more]");
+    if (more) more.remove();
+    if (state.shown < list.length) {
+      var btn = document.createElement("button");
+      btn.className = "dx-btn dx-btn--ghost dx-load-more";
+      btn.type = "button";
+      btn.setAttribute("data-load-more", "");
+      btn.textContent = "Xem thêm (" + (list.length - state.shown) + ")";
+      btn.addEventListener("click", function () {
+        render(false);
+      });
+      grid.insertAdjacentElement("afterend", btn);
+    }
+  }
+
+  function bindChips(attr, key) {
+    var chips = document.querySelectorAll("[data-filter-" + attr + "]");
+    Array.prototype.forEach.call(chips, function (chip) {
+      chip.addEventListener("click", function () {
+        Array.prototype.forEach.call(chips, function (c) {
+          c.classList.remove("is-active");
+        });
+        chip.classList.add("is-active");
+        state[key] = chip.getAttribute("data-filter-" + attr) || "";
+        state.shown = 0;
+        render(true);
+      });
+    });
+  }
+
+  function init() {
+    bindChips("brand", "brand");
+    bindChips("cat", "cat");
+
+    if (searchEl) {
+      var t;
+      searchEl.addEventListener("input", function () {
+        clearTimeout(t);
+        t = setTimeout(function () {
+          state.q = searchEl.value.trim().toLowerCase();
+          state.shown = 0;
+          render(true);
+        }, 200);
+      });
+    }
+
+    fetch("/data/products.json")
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        state.all = data.products || [];
+        render(true);
+      })
+      .catch(function () {
+        grid.innerHTML =
+          '<div class="dx-alert">Không tải được danh sách sản phẩm. ' +
+          'Vui lòng thử lại, hoặc xem tại ' +
+          '<a href="https://dreamlandvn.com/danh-muc/">DreamLand</a> và ' +
+          '<a href="https://everon.site/danh-muc.html">Everon</a>.</div>';
+      });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
