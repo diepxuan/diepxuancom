@@ -1,0 +1,8 @@
+# diepxuan.com — cho phép mọi bot
+User-agent: *
+Allow: /
+
+# Tài liệu nội bộ, không phải nội dung công khai
+Disallow: /docs/
+
+Sitemap: https://www.diepxuan.com/sitemap.xml
