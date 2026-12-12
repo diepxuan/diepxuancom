@@ -134,6 +134,49 @@ Sửa nội dung: sửa `policies.mjs` rồi build lại. Không sửa `site/*.h
 > Gallery và chọn biến thể **cần JS**. Không có JS vẫn xem được ảnh bìa và
 > bảng phân loại đầy đủ (render tĩnh trong HTML).
 
+## 3e. Ảnh sản phẩm — chống cắt ảnh
+
+Ảnh hai site con có **tỉ lệ rất khác nhau**. Đo thực tế 927 ảnh bìa:
+
+| Loại | Số lượng | Ví dụ |
+|---|---|---|
+| Dọc (ratio < 0,9) | **6** | `tp-12` 600×899 (0,67) |
+| Vuông (0,9–1,1) | 890 | |
+| Ngang (ratio > 1,1) | **31** | |
+
+### Lỗi đã gặp (2026-12-12)
+
+CSS dùng `aspect-ratio: 1/1` + `object-fit: cover` cho mọi ảnh → **ảnh dọc bị
+cắt mất phần trên/dưới**. Ví dụ `dreamland-tp-12` (dọc 0,67) chỉ thấy phần giữa.
+
+### Cách xử lý
+
+| Chỗ | Trước | Sau |
+|---|---|---|
+| Card lưới (`.dx-pcard__img`) | `cover`, cắt ảnh | `contain` — giữ trọn ảnh, có khoảng trống |
+| Ảnh chính (`.dx-gallery__main`) | `aspect-ratio: 1/1` + `cover` | Bỏ ép tỉ lệ, `height: auto`, `max-height: 640px`, `contain` |
+| Thumbnail (`.dx-thumb img`) | `cover` | `contain` |
+
+### Width/height thật trong HTML
+
+`media[]` của hai site con **không có** `width`/`height`. `pull.mjs` đọc header
+64 byte đầu của mỗi ảnh WebP để lấy kích thước thật (RIFF/VP8X/VP8/VP8L), lưu
+vào `coverWidth`/`coverHeight`.
+
+`build.mjs` dùng số đó cho `width`/`height` trong HTML và trong
+`data/products.json` (khoá `w`, `h`) để JS render card cũng đúng.
+
+> Không hardcode `600×600`. Đã gây lỗi: ảnh dọc 600×899 bị khai báo 600×600
+> → trình duyệt giữ chỗ sai, layout nhảy khi ảnh tải xong.
+
+### Chặn tái phạm
+
+`scripts/check.mjs` mục `[9f]`:
+
+- Mọi ảnh bìa phải có `coverWidth`/`coverHeight`
+- HTML phải dùng đúng số đo (so 60 trang mẫu)
+- `.dx-pcard__img` và `.dx-gallery__main` **không được** có `object-fit: cover`
+
 ## 4. Bộ lọc sản phẩm (client-side)
 
 Trang `/san-pham/` tải `/data/products.json` (228 KB, 953 SP) rồi lọc bằng JS:

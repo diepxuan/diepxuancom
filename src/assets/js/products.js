@@ -36,7 +36,7 @@
     var href = "/san-pham/" + encodeURIComponent(p.k) + "/";
     var img = p.c
       ? '<img class="dx-pcard__img" src="' + esc(p.c) + '" alt="' + esc(p.n) +
-        '" width="600" height="600" loading="lazy" decoding="async">'
+        '" width="' + (p.w || 600) + '" height="' + (p.h || 600) + '" loading="lazy" decoding="async">'
       : '<div class="dx-pcard__img dx-pcard__img--empty" aria-hidden="true"></div>';
 
     var price = p.p

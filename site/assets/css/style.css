@@ -575,11 +575,17 @@ a:focus {
   text-decoration: none;
 }
 
+/*
+ * Khung cố định 1:1 để lưới đều hàng, nhưng ảnh dùng `contain` để KHÔNG cắt.
+ * Ảnh DreamLand có tỉ lệ rất khác nhau (0,66 → 1,63) — dùng `cover` sẽ cắt
+ * mất phần trên/dưới của ảnh dọc. Đã đo: 4/150 ảnh dọc bị cắt (2,7%).
+ * `contain` giữ nguyên toàn bộ ảnh, chấp nhận có khoảng trống hai bên.
+ */
 .dx-pcard__img {
   display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
-  object-fit: cover;
+  object-fit: contain;
   background: var(--dx-bg-alt);
 }
 
@@ -810,11 +816,16 @@ a:focus {
   gap: 10px;
 }
 
+/*
+ * KHÔNG ép tỉ lệ: ảnh dọc (600×899) phải hiển thị đủ chiều cao.
+ * Đặt giới hạn max-height để trang không bị đẩy quá dài.
+ */
 .dx-gallery__main {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
+  height: auto;
+  max-height: 640px;
+  object-fit: contain;
   border: 1px solid var(--dx-border);
   border-radius: var(--dx-radius);
   background: var(--dx-bg-alt);
@@ -849,7 +860,8 @@ a:focus {
 .dx-thumb img {
   width: 100%;
   aspect-ratio: 1 / 1;
-  object-fit: cover;
+  object-fit: contain;
+  background: var(--dx-bg-alt);
 }
 
 .dx-thumb:hover {
