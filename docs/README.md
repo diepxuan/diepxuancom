@@ -14,6 +14,7 @@ Index tài liệu cho website tổng của Công ty TNHH Điệp Xuân.
 | [ENVIRONMENT.md](ENVIRONMENT.md) | Yêu cầu môi trường, cấu hình nginx |
 | [OPERATIONS.md](OPERATIONS.md) | Triển khai, cache, log, rollback |
 | [SECURITY.md](SECURITY.md) | Header bảo mật, chốt chặn, sự cố |
+| [NANG-CAP.md](NANG-CAP.md) | **Đối chiếu với everon.site** — 5 việc nên học, 3 việc everon nên học lại, thứ tự ưu tiên |
 
 ## Tài liệu root-level
 
