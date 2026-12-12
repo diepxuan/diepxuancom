@@ -410,6 +410,10 @@ a:focus {
   font-size: 15px;
 }
 
+.dx-alert--spaced {
+  margin-top: 32px;
+}
+
 /* --- Footer ------------------------------------------------------------- */
 
 .dx-footer {
