@@ -177,6 +177,62 @@ vào `coverWidth`/`coverHeight`.
 - HTML phải dùng đúng số đo (so 60 trang mẫu)
 - `.dx-pcard__img` và `.dx-gallery__main` **không được** có `object-fit: cover`
 
+## 3f. Payload 3 tầng
+
+Học từ everon.site. Trước đây `/data/products.json` chứa mọi thứ cho 953 SP
+và tải hết ngay khi mở danh mục.
+
+| Tầng | File | Dung lượng | Khi nào tải |
+|---|---|---|---|
+| 1 | `data/catalog.json` | 238 KB / **26,6 KB gzip** | Mở danh mục — chỉ dữ liệu THẺ |
+| 2 | `data/product/<key>.json` | 953 file, TB **5,2 KB** | Mở 1 trang chi tiết |
+| 3 | `src/data/catalog.json` | 629 KB | Chỉ build, không phục vụ web |
+
+Tầng 2 chứa: biến thể đầy đủ, gallery, mô tả, chất liệu, màu, xuất xứ.
+Không cần tải nếu người dùng chỉ xem lưới.
+
+## 3g. Xếp hạng và xoay vòng sản phẩm
+
+`src/assets/js/rank.js` — học từ everon nhưng **khác một điểm quan trọng**.
+
+### Điểm ưu tiên
+
+| Tiêu chí | Điểm |
+|---|---|
+| Có ảnh | 3.0 |
+| >1 biến thể | 2.0 |
+| Có giá | 1.5 |
+| Có danh mục | 0.5 |
+
+### Xoay vòng theo giờ UTC
+
+Seed = `hash(giờ_UTC + salt)`. Hệ quả:
+
+| Tình huống | Kết quả |
+|---|---|
+| Cùng khung giờ | Mọi khách thấy **giống nhau** → cache CDN có tác dụng |
+| Sang giờ khác | Thứ tự đổi → khách quay lại thấy nội dung "tươi" |
+| Bấm F5 | Thứ tự **không đổi** → khách tìm lại được SP vừa thấy |
+
+> **Vì sao không dùng mã năm trong SKU** như everon: diepxuan gộp 2 nhãn
+> (DreamLand + Everon) với quy ước đặt mã khác nhau. Everon dùng `EPM24062`
+> (có năm), DreamLand dùng `TP-12` (không có năm). Áp logic everon sẽ ưu tiên
+> sai nhãn.
+
+### Tải bất tận
+
+`IntersectionObserver` với `rootMargin: 320px` — tự tải thêm 48 SP khi cuộn
+gần cuối. Vẫn giữ nút "Xem thêm" làm dự phòng khi JS lỗi.
+
+Khi người dùng chọn sắp xếp, **bỏ xếp hạng** và tôn trọng lựa chọn của họ.
+
+## 3h. Accessibility
+
+| Tính năng | File | Tác dụng |
+|---|---|---|
+| `:focus-visible` | `style.css` | Chỉ hiện vòng focus khi điều hướng bàn phím, không hiện khi bấm chuột |
+| `prefers-reduced-motion` | `style.css` | Tắt animation/transition khi OS yêu cầu |
+
 ## 4. Bộ lọc sản phẩm (client-side)
 
 Trang `/san-pham/` tải `/data/products.json` (228 KB, 953 SP) rồi lọc bằng JS:
@@ -187,7 +243,7 @@ Trang `/san-pham/` tải `/data/products.json` (228 KB, 953 SP) rồi lọc bằ
 | Danh mục | nút chip, `data-filter-cat` |
 | Tìm kiếm | input, debounce 200ms, khớp tên hoặc mã |
 | Sắp xếp | `data-sort`: giá tăng/giảm, tên A→Z |
-| Phân trang | 60 SP/lần, nút "Xem thêm" |
+| Phân trang | 48 SP/lần, `IntersectionObserver` + nút dự phòng |
 
 Dữ liệu client rút gọn khoá để giảm dung lượng:
 

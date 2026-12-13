@@ -15,7 +15,11 @@
   var searchEl = document.querySelector("[data-search]");
 
   var state = { brand: "", cat: "", q: "", sort: "", all: [], shown: 0 };
-  var PAGE = 60;
+  var PAGE = 48;
+
+  // Quan sát "sentinel" để tải bất tận (thay vì chỉ bấm nút)
+  var sentinel = null;
+  var observer = null;
 
   var BRAND_LABEL = { dreamland: "DreamLand", everon: "Everon" };
 
@@ -93,7 +97,12 @@
   }
 
   function render(reset) {
-    var list = sorted(state.all.filter(matches));
+    var filtered = state.all.filter(matches);
+    // Xếp hạng trước, rồi mới sắp xếp theo lựa chọn của người dùng.
+    // Khi có `state.sort` thì tôn trọng lựa chọn đó (bỏ xếp hạng).
+    var list = state.sort
+      ? sorted(filtered)
+      : (window.DXRank ? window.DXRank.rank(filtered, state.cat || state.brand || "all") : filtered);
     state.shown = reset ? Math.min(PAGE, list.length) : Math.min(state.shown + PAGE, list.length);
 
     grid.innerHTML = list.slice(0, state.shown).map(card).join("");
@@ -107,7 +116,10 @@
 
     var more = document.querySelector("[data-load-more]");
     if (more) more.remove();
+    if (sentinel) sentinel.remove();
+
     if (state.shown < list.length) {
+      // Nút dự phòng: JS lỗi / trình duyệt cũ vẫn bấm được
       var btn = document.createElement("button");
       btn.className = "dx-btn dx-btn--ghost dx-load-more";
       btn.type = "button";
@@ -117,6 +129,27 @@
         render(false);
       });
       grid.insertAdjacentElement("afterend", btn);
+
+      // Tải bất tận: khi nút lọt vào khung nhìn thì tự tải thêm
+      if ("IntersectionObserver" in window) {
+        sentinel = document.createElement("div");
+        sentinel.className = "dx-sentinel";
+        sentinel.setAttribute("data-sentinel", "");
+        btn.insertAdjacentElement("afterend", sentinel);
+
+        if (!observer) {
+          observer = new IntersectionObserver(
+            function (entries) {
+              if (entries.some(function (e) { return e.isIntersecting; })) {
+                render(false);
+              }
+            },
+            { rootMargin: "320px 0px" }
+          );
+        }
+        observer.disconnect();
+        observer.observe(sentinel);
+      }
     }
   }
 
@@ -160,7 +193,7 @@
       });
     }
 
-    fetch("/data/products.json")
+    fetch("/data/catalog.json")
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();

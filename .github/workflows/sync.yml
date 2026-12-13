@@ -1,0 +1,151 @@
+# .github/workflows/sync.yml — đồng bộ dữ liệu 2 site con hằng ngày
+#
+# Học từ `.github/workflows/sync.yml` của diepxuan/everon, đơn giản hoá:
+# diepxuan KHÔNG cào HTML — chỉ fetch JSON đã có sẵn ở 2 site con.
+# Nên một lần sync mất ~2 phút thay vì ~2 tiếng.
+#
+# QUY TẮC AN TOÀN (rút từ sự cố everon: 3 lần nhận PR sync chứa dữ liệu sai):
+#   1. Workflow KHÔNG BAO GIỜ tự merge. Nó chỉ mở PR.
+#   2. Có safety gate: số SP không được giảm quá 5%, không được về 0.
+#   3. PR body ghi rõ diff (thêm/bớt bao nhiêu SP) để người duyệt thấy ngay.
+#   4. Merge thủ công, sau khi đọc diff.
+name: Sync dữ liệu
+
+on:
+  schedule:
+    # 02:00 UTC = 09:00 giờ VN — sau giờ mở cửa, trước cao điểm
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Bỏ qua safety gate (chỉ dùng khi biết chắc dữ liệu đúng)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Ghi số SP hiện tại (để so sánh sau)
+        id: before
+        run: |
+          n=$(node -e "console.log(JSON.parse(require('fs').readFileSync('src/data/catalog.json','utf8')).products.length)")
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+          echo "Trước sync: $n SP"
+
+      # Xoá cache để tải lại chi tiết từ nguồn (cache nằm ngoài git nên
+      # trên CI luôn rỗng, bước này chỉ để chắc chắn).
+      - name: Xoá cache chi tiết
+        run: rm -rf src/data/product
+
+      - name: Pull dữ liệu từ 2 site con
+        run: node scripts/pull.mjs
+
+      - name: Build lại site
+        run: node scripts/build.mjs
+
+      - name: Kiểm chứng
+        run: node scripts/check.mjs
+
+      - name: Safety gate — số SP không được giảm quá 5%
+        id: gate
+        run: |
+          before=${{ steps.before.outputs.count }}
+          after=$(node -e "console.log(JSON.parse(require('fs').readFileSync('src/data/catalog.json','utf8')).products.length)")
+          echo "Sau sync: $after SP (trước: $before)"
+          echo "after=$after" >> "$GITHUB_OUTPUT"
+
+          if [ "$after" -eq 0 ]; then
+            echo "::error::Dữ liệu về 0 SP — nguồn có thể đang lỗi. Không mở PR."
+            exit 1
+          fi
+
+          drop=$(( before - after ))
+          if [ "$drop" -gt 0 ]; then
+            pct=$(awk "BEGIN {printf \"%.1f\", $drop * 100 / $before}")
+            echo "Giảm $drop SP ($pct%)"
+            if awk "BEGIN {exit !($pct > 5)}"; then
+              if [ "${{ inputs.force }}" = "true" ]; then
+                echo "::warning::Giảm $pct% nhưng force=true — vẫn tiếp tục"
+              else
+                echo "::error::Số SP giảm $pct% (> 5%). Kiểm tra nguồn trước. Dùng workflow_dispatch với force=true nếu đúng ý."
+                exit 1
+              fi
+            fi
+          fi
+
+      - name: Tính diff để ghi vào PR
+        id: diff
+        run: |
+          before=${{ steps.before.outputs.count }}
+          after=${{ steps.gate.outputs.after }}
+          delta=$(( after - before ))
+          echo "delta=$delta" >> "$GITHUB_OUTPUT"
+          echo "Thay đổi: $delta SP"
+
+      # Không có thay đổi thì dừng — không tạo PR rỗng
+      - name: Kiểm tra có thay đổi không
+        id: changed
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Không có thay đổi — dừng."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git status --porcelain | head -20
+          fi
+
+      - name: Mở PR (KHÔNG tự merge)
+        if: steps.changed.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          branch="sync/catalog-$(date +%Y%m%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "sync: cập nhật catalog từ DreamLand + Everon (${{ steps.diff.outputs.delta }} SP)"
+          git push -u origin "$branch"
+
+          gh pr create \
+            --title "sync: cập nhật catalog (${{ steps.diff.outputs.delta }} SP)" \
+            --body "$(cat <<EOF
+          ## Đồng bộ tự động
+
+          | | |
+          |---|---|
+          | Trước | ${{ steps.before.outputs.count }} SP |
+          | Sau | ${{ steps.gate.outputs.after }} SP |
+          | Thay đổi | **${{ steps.diff.outputs.delta }} SP** |
+
+          Safety gate: đã qua (không giảm quá 5%, không về 0).
+
+          **KHÔNG tự merge.** Người duyệt cần:
+          1. Đọc diff số SP ở trên — giảm nhiều là dấu hiệu nguồn có vấn đề.
+          2. Xem file thay đổi: \`git diff --stat\`
+          3. Chạy \`node scripts/check.mjs\` nếu chưa tin CI.
+          4. Chỉ merge khi số liệu hợp lý.
+
+          > Lý do phải duyệt tay: everon đã **3 lần** nhận PR sync chứa dữ liệu
+          > sai (gộp nhầm SKU). Tự động hoá không thay thế được việc đọc diff.
+          EOF
+          )"

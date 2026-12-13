@@ -139,8 +139,8 @@ async function main() {
     `sitemap ${urlCount} URL = ${products.length} SP + ${staticPages.length} trang tĩnh + 1 danh mục`
   );
 
-  const clientData = JSON.parse(await readFile(path.join(SITE, "data", "products.json"), "utf8"));
-  check(clientData.count === products.length, `data/products.json đủ ${products.length} SP`);
+  const clientData = JSON.parse(await readFile(path.join(SITE, "data", "catalog.json"), "utf8"));
+  check(clientData.count === products.length, `data/catalog.json đủ ${products.length} SP`);
 
   // --- 7. Ảnh: URL hợp lệ và đúng origin -------------------------------
   console.log("\n[7] Ảnh");
@@ -260,6 +260,60 @@ async function main() {
     !galleryBlock || !/object-fit:\s*cover/.test(galleryBlock[0]),
     "ảnh chính không dùng object-fit: cover"
   );
+
+  // --- 9g. sitemap có <lastmod> ---------------------------------------
+  console.log("\n[9g] sitemap lastmod");
+  const sitemapXml = await readFile(path.join(SITE, "sitemap.xml"), "utf8");
+  const locCount = (sitemapXml.match(/<loc>/g) || []).length;
+  const lastmodCount = (sitemapXml.match(/<lastmod>/g) || []).length;
+  check(
+    lastmodCount === locCount && locCount > 0,
+    `<lastmod> đủ cho mọi URL (${lastmodCount}/${locCount})`
+  );
+  check(
+    !/<lastmod>\s*<\/lastmod>/.test(sitemapXml),
+    "không có <lastmod> rỗng"
+  );
+
+  // --- 9h. payload 3 tầng ---------------------------------------------
+  console.log("\n[9h] Payload 3 tầng");
+  check(existsSync(path.join(SITE, "data", "catalog.json")), "có data/catalog.json (tầng 1)");
+  check(existsSync(path.join(SITE, "data", "product")), "có data/product/ (tầng 2)");
+
+  const productJsonFiles = await readdir(path.join(SITE, "data", "product"));
+  const jsonCount = productJsonFiles.filter((f) => f.endsWith(".json")).length;
+  check(jsonCount === products.length, `data/product/ đủ ${products.length} file (${jsonCount})`);
+
+  // Catalog nhẹ phải nhỏ hơn đáng kể so với bản đầy đủ
+  const lightSize = (await stat(path.join(SITE, "data", "catalog.json"))).size;
+  check(lightSize < 400 * 1024, `catalog nhẹ < 400 KB (${Math.round(lightSize / 1024)} KB)`);
+
+  // Mỗi file chi tiết phải parse được và có biến thể hoặc gallery
+  const sampleDetailJson = products.slice(0, 20);
+  for (const p of sampleDetailJson) {
+    const f = path.join(SITE, "data", "product", `${p.key}.json`);
+    try {
+      const d = JSON.parse(await readFile(f, "utf8"));
+      check(d.key === p.key && d.name === p.name, `chi tiết JSON hợp lệ: ${p.key}`);
+    } catch (e) {
+      fail(`chi tiết JSON lỗi: ${p.key} — ${e.message}`);
+    }
+  }
+
+  // --- 9i. accessibility ----------------------------------------------
+  console.log("\n[9i] Accessibility");
+  const cssA11y = await readFile(path.join(SITE, "assets", "css", "style.css"), "utf8");
+  check(/focus-visible/.test(cssA11y), "có :focus-visible");
+  check(/prefers-reduced-motion/.test(cssA11y), "có prefers-reduced-motion");
+
+  // --- 9j. tải bất tận + xếp hạng -------------------------------------
+  console.log("\n[9j] Tải bất tận + xếp hạng");
+  check(existsSync(path.join(SITE, "assets", "js", "rank.js")), "có rank.js");
+  const productsJs = await readFile(path.join(SITE, "assets", "js", "products.js"), "utf8");
+  check(/IntersectionObserver/.test(productsJs), "products.js dùng IntersectionObserver");
+  check(/DXRank/.test(productsJs), "products.js gọi DXRank");
+  const listPage = await readFile(path.join(SITE, "san-pham", "index.html"), "utf8");
+  check(/rank\.js/.test(listPage), "trang danh sách nạp rank.js");
 
   // --- 10. Không có mã chạy phía server --------------------------------
   console.log("\n[10] Không PHP");

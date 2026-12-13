@@ -46,6 +46,7 @@ async function buildAssetHashes() {
     featured: "assets/js/featured.js",
     detail: "assets/js/detail.js",
     prefetch: "assets/js/prefetch.js",
+    rank: "assets/js/rank.js",
   };
   const out = {};
   for (const [key, rel] of Object.entries(files)) {
@@ -364,6 +365,7 @@ ${header("/san-pham/")}
   </main>
 
 ${footer()}
+  <script src="${asset("rank", "/assets/js/rank.js")}"></script>
   <script src="${asset("products", "/assets/js/products.js")}"></script>
 </body>
 </html>
@@ -852,6 +854,19 @@ async function main() {
   // Dữ liệu client cho bộ lọc
   console.log("Ghi data/catalog.json…");
   await mkdir(path.join(OUT, "data"), { recursive: true });
+  /*
+   * PAYLOAD 3 TẦNG (học từ everon.site)
+   *
+   * Trước đây: /data/products.json chứa mọi thứ cho 953 SP → tải hết ngay khi
+   * mở danh mục, dù người dùng chỉ xem vài thẻ.
+   *
+   * Nay:
+   *   1. data/catalog.json      — chỉ dữ liệu THẺ (tên, giá, ảnh, danh mục)
+   *   2. data/product/<key>.json — chi tiết 1 SP (biến thể, mô tả, gallery)
+   *   3. src/data/catalog.json   — bản đầy đủ, chỉ dùng lúc build
+   *
+   * Giữ tên `products.json` làm alias để không phá client cũ.
+   */
   const clientData = products.map((p) => ({
     k: p.key,
     n: p.name,
@@ -859,28 +874,81 @@ async function main() {
     b: p.brand,
     p: p.price ? p.price.amount : null,
     c: p.cover,
-    // Kích thước thật để đặt width/height, tránh nhảy layout và cắt ảnh
     w: p.coverWidth || null,
     h: p.coverHeight || null,
     cat: p.categories,
     v: p.variantCount,
   }));
+
+  // Tầng 1: catalog nhẹ cho lưới + bộ lọc
   await writeFile(
-    path.join(OUT, "data", "products.json"),
-    JSON.stringify({ generatedAt: catalog.generatedAt, count: clientData.length, products: clientData })
+    path.join(OUT, "data", "catalog.json"),
+    JSON.stringify({
+      generatedAt: catalog.generatedAt,
+      count: clientData.length,
+      products: clientData,
+    })
   );
 
+  // Tầng 2: chi tiết từng sản phẩm — chỉ tải khi mở trang chi tiết
+  console.log("Ghi data/product/ (chi tiết từng SP)…");
+  await mkdir(path.join(OUT, "data", "product"), { recursive: true });
+  for (const p of products) {
+    await writeFile(
+      path.join(OUT, "data", "product", `${p.key}.json`),
+      JSON.stringify({
+        key: p.key,
+        name: p.name,
+        sku: p.sku,
+        brand: p.brand,
+        brandLabel: p.brandLabel,
+        price: p.price,
+        compareAtPrice: p.compareAtPrice,
+        categories: p.categories,
+        variants: p.variants,
+        cover: p.cover,
+        coverWidth: p.coverWidth,
+        coverHeight: p.coverHeight,
+        gallery: p.gallery,
+        material: p.material,
+        colors: p.colors,
+        pattern: p.pattern,
+        originCountry: p.originCountry,
+        description: p.description,
+        sourceUrl: p.sourceUrl,
+      })
+    );
+  }
+
   // sitemap
+  /*
+   * `<lastmod>`: tín hiệu Google dùng để quyết định cào lại trang nào.
+   * Trước đây thiếu hoàn toàn (0/965 URL) — everon có 459/459.
+   *
+   * Ngày lấy từ `generatedAt` của lần pull dữ liệu: nội dung sản phẩm chỉ
+   * đổi khi dữ liệu nguồn đổi, nên đó là mốc "nội dung thay đổi" chính xác.
+   * Trang tĩnh (giới thiệu, liên hệ, chính sách) đổi khi sửa file — dùng
+   * ngày build.
+   */
+  const dataDate = (catalog.generatedAt || new Date().toISOString()).slice(0, 10);
+  const buildDate = new Date().toISOString().slice(0, 10);
+
   const urls = [
-    { loc: "/", pri: "1.0", freq: "monthly" },
-    { loc: "/san-pham/", pri: "0.9", freq: "weekly" },
-    { loc: "/gioi-thieu.html", pri: "0.8", freq: "yearly" },
-    { loc: "/lien-he.html", pri: "0.7", freq: "yearly" },
-    ...POLICIES.map((p) => ({ loc: `/${p.slug}.html`, pri: "0.5", freq: "yearly" })),
+    { loc: "/", pri: "1.0", freq: "monthly", lastmod: buildDate },
+    { loc: "/san-pham/", pri: "0.9", freq: "weekly", lastmod: dataDate },
+    { loc: "/gioi-thieu.html", pri: "0.8", freq: "yearly", lastmod: buildDate },
+    { loc: "/lien-he.html", pri: "0.7", freq: "yearly", lastmod: buildDate },
+    ...POLICIES.map((p) => ({
+      loc: `/${p.slug}.html`,
+      pri: "0.5",
+      freq: "yearly",
+      lastmod: buildDate,
+    })),
     ...products.map((p) => ({
       loc: `/san-pham/${encodeURIComponent(p.key)}/`,
       pri: "0.6",
       freq: "monthly",
+      lastmod: dataDate,
     })),
   ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -889,6 +957,7 @@ ${urls
   .map(
     (u) => `  <url>
     <loc>${SITE_URL}${u.loc}</loc>
+    <lastmod>${u.lastmod}</lastmod>
     <changefreq>${u.freq}</changefreq>
     <priority>${u.pri}</priority>
   </url>`
