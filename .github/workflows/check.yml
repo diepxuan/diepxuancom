@@ -51,7 +51,22 @@ jobs:
       - name: Kiểm chứng (check.mjs)
         run: node scripts/check.mjs
 
-      # 3) Dữ liệu nguồn còn sống không (chỉ cảnh báo, không chặn PR vì
+      # 3) Kiểm chứng trên trình duyệt thật
+      - name: Cài Playwright
+        run: |
+          npm install -g playwright
+          playwright install --with-deps chromium
+
+      - name: Chạy server tĩnh
+        run: |
+          python3 -m http.server 8000 --directory site &
+          sleep 2
+          curl -sf -o /dev/null http://127.0.0.1:8000/ && echo "server OK"
+
+      - name: Browser check (Chromium thật)
+        run: node scripts/browser-check.mjs --local
+
+      # 4) Dữ liệu nguồn còn sống không (chỉ cảnh báo, không chặn PR vì
       #    site con có thể tạm down mà không phải lỗi của repo này)
       - name: Nguồn dữ liệu còn sống
         continue-on-error: true
@@ -64,7 +79,7 @@ jobs:
             curl -sf -o /dev/null -m 30 -w '%{http_code}\n' "$u" || echo "KHÔNG TRUY CẬP ĐƯỢC"
           done
 
-      # 4) Không có file PHP lọt vào (repo này cam kết không PHP)
+      # 5) Không có file PHP lọt vào (repo này cam kết không PHP)
       - name: Không có file PHP
         run: |
           found=$(find . -name '*.php' -not -path './.git/*' | head -10)

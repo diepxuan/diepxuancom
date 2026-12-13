@@ -218,14 +218,12 @@ function footer() {
   const tax = SITE.company?.tax_id || "3100349022";
   const registered = SITE.company?.registered_address || "";
   const hotline = SITE.hotline || {};
-  const zaloPhones = (SITE.zalo || []).map((z) => esc(z.phone)).join(" · ");
 
   // Địa điểm: gộp tên đường, không lặp tên thành phố/tỉnh
   const locs = (SITE.locations || []).map((l) => ({
     kind: l.is_headquarters ? "Trụ sở" : "Showroom",
     short: l.name,
   }));
-  const locLine = locs.map((l) => `${esc(l.kind)}: ${esc(l.short)}`).join(" · ");
 
   return `  <footer class="dx-footer">
     <div class="dx-container">
@@ -237,12 +235,28 @@ function footer() {
           </div>
           <p>GPĐKKD ${esc(tax)}</p>
           <p>Địa chỉ: ${esc(registered)}</p>
-          <p>${locLine} — Đồng Hới, ${esc(SITE.company?.province || "Quảng Trị")}.</p>
+          <ul class="dx-footer__locs">
+${(SITE.locations || [])
+  .map(
+    (l) =>
+      `            <li><span class="dx-footer__loc-kind">${
+        l.is_headquarters ? "Trụ sở" : "Showroom"
+      }</span> ${esc(l.name)}</li>`
+  )
+  .join("\n")}
+          </ul>
           <p>Hotline: <a href="tel:+84${phoneUrl(hotline.phone || "").replace(
             /^0/,
             ""
-          )}">${esc(hotline.display || hotline.phone || "")}</a>
-             · Zalo: ${zaloPhones}</p>
+          )}">${esc(hotline.display || hotline.phone || "")}</a></p>
+          <p>Zalo: ${(SITE.zalo || [])
+            .map(
+              (z) =>
+                `<a href="https://zalo.me/${phoneUrl(z.phone)}" rel="noopener">${esc(
+                  z.phone
+                )}</a>`
+            )
+            .join(" · ")}</p>
         </div>
 
         <nav class="dx-footer__policy" aria-label="Chính sách và hỗ trợ">
@@ -261,9 +275,7 @@ ${policyLinks}
     </div>
   </footer>
 
-${contactFab()}
-  <script src="${asset("main", "/assets/js/main.js")}"></script>
-  <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>`;
+${contactFab()}`;
 }
 
 
@@ -391,6 +403,8 @@ ${header("/san-pham/")}
   </main>
 
 ${footer()}
+  <script src="${asset("main", "/assets/js/main.js")}"></script>
+  <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>
   <script src="${asset("rank", "/assets/js/rank.js")}"></script>
   <script src="${asset("products", "/assets/js/products.js")}"></script>
 </body>
@@ -674,6 +688,8 @@ ${variantBox}
   </main>
 
 ${footer()}
+  <script src="${asset("main", "/assets/js/main.js")}"></script>
+  <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>
   <script src="${asset("detail", "/assets/js/detail.js")}"></script>
 </body>
 </html>
@@ -774,6 +790,8 @@ ${parts.join("\n")}
   </main>
 
 ${footer()}
+  <script src="${asset("main", "/assets/js/main.js")}"></script>
+  <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>
 </body>
 </html>
 `;
@@ -826,6 +844,14 @@ async function main() {
         `src="${asset("featured", "/assets/js/featured.js")}"`)
       .replace(/src="(\/?)assets\/js\/products\.js(\?v=[^"]*)?"/g,
         `src="${asset("products", "/assets/js/products.js")}"`);
+
+    // Trang tĩnh trong src/ KHÔNG có prefetch.js — thêm vào cạnh main.js
+    if (!html.includes("/assets/js/prefetch.js")) {
+      html = html.replace(
+        /(<script src="[^"]*\/assets\/js\/main\.js[^"]*"><\/script>)/,
+        `$1\n  <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>`
+      );
+    }
 
     // Thay footer cũ (3 link) bằng footer chung (11 link + địa điểm + địa chỉ pháp nhân).
     // LÝ DO: 4 trang tĩnh trong src/ có footer viết tay riêng, thiếu 8 link chính sách.

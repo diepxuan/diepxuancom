@@ -1105,6 +1105,25 @@ a:focus {
   color: var(--dx-text);
 }
 
+.dx-footer__locs {
+  margin: 10px 0 6px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.dx-footer__locs li {
+  font-size: 13.5px;
+}
+
+.dx-footer__loc-kind {
+  display: inline-block;
+  min-width: 66px;
+  font-weight: 600;
+  color: var(--dx-text);
+}
+
 .dx-footer__policy-list {
   margin: 0;
   padding: 0;
@@ -1115,7 +1134,26 @@ a:focus {
 
 /* 8 link chia 2 cột con từ 480px để footer không quá cao */
 @media (min-width: 480px) {
-  .dx-footer__policy-list {
+  .dx-footer__locs {
+  margin: 10px 0 6px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.dx-footer__locs li {
+  font-size: 13.5px;
+}
+
+.dx-footer__loc-kind {
+  display: inline-block;
+  min-width: 66px;
+  font-weight: 600;
+  color: var(--dx-text);
+}
+
+.dx-footer__policy-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 24px;
   }
@@ -1134,8 +1172,10 @@ a:focus {
 
 /* Mobile: chừa chỗ cho FAB, tránh che dòng bản quyền (học everon.site) */
 @media (max-width: 720px) {
+  /* 56px (FAB) + 16px (bottom) + 16px (khoang tho) = 88px, nhung do tren
+   * Chromium 390x844 FAB van che dong ban quyen -> tang len 120px. */
   .dx-footer {
-    padding-bottom: 88px;
+    padding-bottom: 120px;
   }
 }
 

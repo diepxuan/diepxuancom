@@ -106,7 +106,17 @@ Muốn đổi nội dung: sửa `src/`, rồi chạy `node scripts/build.mjs`.
 ## 6. Kiểm chứng bắt buộc
 
 ```bash
-node scripts/check.mjs    # 18.000+ assertion — gate bắt buộc
+node scripts/check.mjs         # 27.000+ assertion — kiểm tĩnh, gate bắt buộc
+node scripts/browser-check.mjs # 18 assertion trên Chromium thật
+```
+
+`check.mjs` **không bắt được** lỗi chỉ xuất hiện khi JS chạy (menu mobile,
+bấm thumbnail, chọn biến thể, FAB che nội dung). Phải chạy **cả hai**.
+
+Cài Playwright một lần:
+
+```bash
+npm install -g playwright && playwright install --with-deps chromium
 ```
 
 Script kiểm: HTML parse, CSP (không inline), đúng 1 `<h1>`, JSON-LD hợp lệ,
@@ -204,6 +214,7 @@ không tự retry bằng flag để né sandbox.
 - [ ] Chỉ sửa `src/**`, `scripts/**`, `docs/**` — **không sửa `site/**`**.
 - [ ] Đã chạy `node scripts/build.mjs` sau khi sửa `src/`.
 - [ ] `node scripts/check.mjs` → **0 FAIL**.
+- [ ] `node scripts/browser-check.mjs` → **TẤT CẢ PASS** (nếu sửa giao diện/JS).
 - [ ] Đã chạy `node scripts/pull.mjs` nếu cần dữ liệu sản phẩm mới.
 - [ ] Đã kiểm tra thủ công `/san-pham/`: lọc nhãn hàng, lọc danh mục, tìm kiếm.
 - [ ] Đã mở một trang chi tiết sản phẩm, ảnh hiển thị được.

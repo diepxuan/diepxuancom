@@ -183,6 +183,58 @@ print('JSON-LD OK')
 PY2
 ```
 
+## 5b. Kiểm chứng bằng trình duyệt thật (Playwright)
+
+`check.mjs` kiểm **tĩnh** — không bắt được lỗi chỉ xuất hiện khi JS chạy.
+Đã chứng minh: lần đầu dùng Playwright phát hiện `main.js` bị nạp **2 lần**
+(footer chèn + trang tĩnh cũng chèn) → listener gắn 2 lần → **menu mobile bật
+rồi tắt ngay**. `check.mjs` hoàn toàn không thấy lỗi này.
+
+### Cài đặt (một lần)
+
+```bash
+npm install -g playwright
+playwright install --with-deps chromium
+```
+
+Playwright cài **global**, script resolve qua `npm root -g` (không cần
+`package.json` trong repo).
+
+### Chạy
+
+```bash
+node scripts/browser-check.mjs            # kiểm production
+node scripts/browser-check.mjs --local    # kiểm http://127.0.0.1:8000
+```
+
+### Kiểm những gì
+
+| Nhóm | Nội dung |
+|---|---|
+| Footer desktop | 2 cột, tỉ lệ 2:1, 8 link chính sách, Zalo/hotline là link, 3 địa điểm, không đoạn nào wrap > 3 dòng |
+| Footer mobile | FAB không che bản quyền (đo **sau khi scroll**) |
+| Menu mobile | Bấm mở → `display: flex`, `aria-expanded=true`; bấm lại → đóng |
+| Bộ lọc | Mặc định 953 SP, lọc DreamLand = 516, tìm "topper" có kết quả, sắp xếp giá tăng dần |
+| Chi tiết SP | Bấm thumbnail đổi ảnh, chọn biến thể đổi giá, có nút Zalo |
+| Lỗi JS | Không `pageerror`/`console.error` thật (bỏ qua Cloudflare beacon) |
+
+### Bẫy đã gặp khi viết test
+
+**Đo `getBoundingClientRect` khi chưa scroll.** Lần đầu em đo FAB vs bản
+quyền mà không scroll → bản quyền ở `top: 7574` (ngoài viewport), FAB ở
+`top: 790` → báo "che nhau" sai. Phải `window.scrollTo(0, scrollHeight)`
+rồi mới đo.
+
+**Cloudflare chèn beacon bị CSP chặn.** `static.cloudflareinsights.com/beacon.min.js`
+không phải code của site — CSP `script-src 'self'` chặn. Không ảnh hưởng
+chức năng. Script lọc riêng để không báo động giả.
+
+### Giới hạn
+
+- Cần Chrome/Chromium trên máy (~180 MB)
+- Chậm hơn `check.mjs` (~30 giây vs ~8 giây)
+- Không thay thế `check.mjs` — chạy **cả hai**
+
 ## 6. Kiểm tra thủ công trên trình duyệt
 
 Không có test tự động cho giao diện. Trước khi báo xong, mở tối thiểu:
