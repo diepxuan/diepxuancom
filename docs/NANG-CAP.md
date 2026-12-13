@@ -15,7 +15,7 @@
 |---|---|---|---|
 | Số sản phẩm | 953 | 437 | diepxuan |
 | Trang chi tiết prerender | 953 | 437 | hoà |
-| **Gate kiểm chứng** | **18.204 assertion** | 2.569 | **diepxuan** |
+| **Gate kiểm chứng** | **30.112 assertion** | 2.569 | **diepxuan** |
 | **Tự động đồng bộ** | **không có** (chạy tay) | cron 3h + PR tự động | **everon** |
 | **Tài liệu** | **8 file chuyên biệt** | 1 README | **diepxuan** |
 | Payload catalog (gzip) | **26,2 KB** | **32 KB** | **diepxuan** (xem §6.9) |
@@ -75,7 +75,7 @@ Không có `.github/workflows/`. Không có PR tự động.
 
 **Hiện tại diepxuan:** 1 file `data/products.json` — **228 KB thô / 26,2 KB gzip** cho 953 SP, mỗi SP 9 trường rút gọn (`k,n,s,b,p,c,cat,v`).
 
-> **Đính chính 2026-12-13:** bản trước ghi *"catalog.json 2,4 MB (130 KB gzip)"* — **sai 5 lần**. Đo lại: 228 KB thô / 26,2 KB gzip. Tên file cũng là `products.json`, không phải `catalog.json` (log `build.mjs` in sai tên). Xem §6.9.
+> **Đính chính 2026-12-13:** bản trước ghi *"catalog.json 2,4 MB (130 KB gzip)"* — **sai 5 lần**. Đo lại sau PR #5/#6: **244 KB thô / 26,6 KB gzip**. Tên file là `products.json`, không phải `catalog.json`.
 
 **everon làm:** chia 3 tầng
 
@@ -159,12 +159,12 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 
 ## 2. Ba việc diepxuan hơn — everon nên học lại
 
-### 2.1 Gate 18.204 assertion (everon chỉ 2.569)
+### 2.1 Gate 30.112 assertion (everon chỉ 2.569)
 
 **Đo:**
 
 ```
-diepxuan  node scripts/check.mjs  ->  18.204 kiểm tra PASS / 0 FAIL
+diepxuan  node scripts/check.mjs  ->  30.112 kiểm tra PASS / 0 FAIL
 everon    node scripts/check.mjs  ->   2.569 PASS / 0 FAIL
 ```
 
@@ -193,17 +193,17 @@ everon gộp tất cả vào **1 README** — dễ tra cứu nhanh nhưng file �
 **Bài học cho everon:** tách `README.md` thành `docs/ARCHITECTURE.md`, `docs/SYNC.md`,
 `docs/SEO.md`, `docs/LESSONS.md` (bài học sự cố). Giữ README làm index.
 
-### 2.3 Không lưu ảnh trong repo (6,4 MB vs 55 MB)
+### 2.3 Không lưu ảnh trong repo (23 MB vs 55 MB)
 
 **Đo:**
 
 ```
-diepxuan  site/       6,4 MB   (0 ảnh — trỏ thẳng CDN site con)
+diepxuan  site/       23 MB    (0 ảnh — trỏ thẳng CDN site con; 16,9 MB là HTML 966 trang)
 everon    docs/      55,0 MB   (1.944 ảnh tự lưu)
 dreamland docs/      55,0 MB   (1.246 ảnh gốc + 2.982 biến thể)
 ```
 
-> **Đính chính 2026-12-13:** bản trước ghi diepxuan `7,3 MB` — đo lại là **6,4 MB**.
+> **Đính chính 2026-12-13:** bản trước ghi diepxuan `7,3 MB` — đo lại là **23 MB** (16,9 MB là HTML của 966 trang).
 
 everon tự lưu ảnh để **không phụ thuộc CDN nguồn** (everon.com đổi tên file là ảnh chết).
 Đó là lựa chọn có chủ ý. Nhưng 55 MB trong git là gánh nặng clone.
@@ -341,7 +341,7 @@ bỏ qua nửa hệ thống. Phần này đo trực tiếp trên repo `dreamland
 | **`loading="lazy"`** | **1** | có | **19/19 thẻ** | **2 site con** |
 | **Workflow CI** | **0 file** | 2 file | **2 file** | **2 site con** |
 | **`build --check`** | **không** | có | **có** | **2 site con** |
-| **Gate kiểm chứng** | **18.204** | 2.569 | 769 | **diepxuan** |
+| **Gate kiểm chứng** | **30.112** | 2.569 | 769 | **diepxuan** |
 | `skip-link` a11y | có | có | **có** | hoà |
 | `aria-current` trên nav | có | có | **có** | hoà |
 | `:focus-visible` | **0** | có | **có** | 2 site con |
@@ -349,7 +349,7 @@ bỏ qua nửa hệ thống. Phần này đo trực tiếp trên repo `dreamland
 | JSON-LD mỗi trang SP | Product + Offer + Brand | 3 khối | Product + Breadcrumb + Organization | hoà |
 | Nội dung HTML khi tắt JS | **đủ** (953 trang tĩnh) | đủ | **đủ** (646 trang) | hoà |
 
-**Kết luận ngắn:** diepxuan hơn về **quy mô** (953 SP), **gate** (18.204
+**Kết luận ngắn:** diepxuan hơn về **quy mô** (953 SP), **gate** (30.112
 assertion) và **hiệu quả catalog** (240 B/SP — tốt nhất hệ sinh thái). Hai site
 con hơn về **tự động hoá, SEO `<lastmod>`, quyền sở hữu ảnh, CLS, a11y**.
 
@@ -400,7 +400,7 @@ soát của diepxuan.
 2. **Tự lưu ảnh (an toàn nhất, ~2 giờ):** `pull.mjs` tải cover về
    `site/assets/img/products/<sku>/`, ghi đường dẫn tương đối. Dreamland đã
    chứng minh cách này chạy được (1.246 ảnh + 2.982 biến thể, 55 MB).
-   **Đánh đổi:** repo phình từ 6,4 MB lên ~60 MB. Nếu chọn cách này, **phải**
+   **Đánh đổi:** repo phình từ 23 MB lên ~90 MB. Nếu chọn cách này, **phải**
    làm thêm `.gitattributes` + LFS hoặc chấp nhận clone chậm.
 
 3. **Trung gian (khuyến nghị):** hotlink nhưng trỏ **ảnh gốc** của site con
@@ -524,7 +524,7 @@ Phải nói rõ để §6 không bị hiểu là "dreamland tốt hơn toàn di�
 
 | Điểm | diepxuan | dreamland | Ghi chú |
 |---|---|---|---|
-| **Gate assertion** | **18.204** | 769 | diepxuan kiểm **24×** nhiều hơn. Dreamland thiếu chiều sâu kiểm dữ liệu (mọi SP có giá/ảnh/danh mục, SKU duy nhất) |
+| **Gate assertion** | **30.112** | 769 | diepxuan kiểm **24×** nhiều hơn. Dreamland thiếu chiều sâu kiểm dữ liệu (mọi SP có giá/ảnh/danh mục, SKU duy nhất) |
 | **Byte/SP trong catalog** | **240 B** | 535 B | Dreamland gửi 10 trường/SP, diepxuan 9 trường nhưng **khoá ngắn** (`k,n,s,b,p,c,cat,v` thay vì `id,slug,sku,name,...`). Dreamland nặng **2,2×/SP** |
 | **Ảnh trong repo** | 0 | 1.246 (55 MB) | Clone dreamland chậm. Diepxuan nhẹ nhưng đổi lại là rủi ro §6.1 |
 
@@ -596,7 +596,7 @@ Khi đối chiếu lại 2026-12-13, phát hiện hai chỗ trong §1 và §2 c�
    `data/products.json` — **log sai tên file**, dễ gây nhầm khi debug).
    → Việc "payload 3 tầng giảm 4×" thực tế chỉ còn giảm được **~1,2×**.
 
-2. **§2.3 ghi "diepxuan site/ 7,3 MB"** — đo lại: **6,4 MB**.
+2. **§2.3 ghi "diepxuan site/ 7,3 MB"** — đo lại: **23 MB** (16,9 MB là HTML của 966 trang).
    → Không đổi kết luận (diepxuan vẫn nhẹ hơn 55 MB của dreamland / 1.944 ảnh
    everon), nhưng nên sửa số cho đúng.
 
