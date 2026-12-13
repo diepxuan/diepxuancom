@@ -34,10 +34,12 @@ chung cho **hàng hoá** trong ERP, không phải tên ngành.
 | Tiền thân | Cửa hàng Điệp Xuân, từ năm 1991 |
 | Thành lập công ty | 2006 |
 | GPĐKKD | 3100349022 |
-| Trụ sở | 110 Lý Thường Kiệt, Đồng Phú, Đồng Hới, Quảng Bình |
-| Chi nhánh | 241 Trần Hưng Đạo, Nam Lý, Đồng Hới, Quảng Bình |
+| Trụ sở chính | 241 Trần Hưng Đạo, Nam Lý 2, Đồng Hới, Quảng Trị |
+| Địa chỉ ĐKKD | Khu làng nghề Thuận Đức, Đồng Hới, Quảng Trị |
+| Showroom DreamLand | 110 Lý Thường Kiệt, Đồng Phú, Đồng Hới, Quảng Trị |
+| Showroom Everon | MG15 Shophouse Vincom, Lâm Úy, Đồng Hới, Quảng Trị |
 | Hotline | 0363 089 565 (`+84363089565`) |
-| Khu vực | Quảng Bình, Quảng Trị, Thừa Thiên Huế |
+| Khu vực | Quảng Trị, Quảng Bình, Thừa Thiên Huế |
 | Ngành | Chăn ga gối đệm, nội thất phòng ngủ |
 
 ## 4. Nhãn hàng và domain chính thức
@@ -86,6 +88,20 @@ Những nội dung sau **không có nguồn** và không được đưa lên sit
 | Form liên hệ | Chưa có, cố ý — không có backend; dùng Zalo/hotline |
 | Số liệu traffic | Chưa có analytics |
 
+## 7b. Sáp nhập tỉnh — Quảng Bình thành Quảng Trị
+
+Từ 2025, tỉnh Quảng Bình và Quảng Trị **sáp nhập thành tỉnh Quảng Trị**.
+
+| Ngữ cảnh | Dùng tên nào |
+|---|---|
+| Địa chỉ hiện tại (trụ sở, showroom, JSON-LD) | **Quảng Trị** |
+| Mốc lịch sử trước 2025 (1991, 1999, 2006…) | **Quảng Bình** (tên tại thời điểm đó) |
+| Khu vực phục vụ | "Quảng Trị, Quảng Bình, Thừa Thiên Huế" |
+
+> Không sửa tên tỉnh trong mốc lịch sử. Câu "Cửa hàng Điệp Xuân tại 110 Lý
+> Thường Kiệt, Đồng Hới, Quảng Bình (1991)" là đúng — năm 1991 tỉnh tên là
+> Quảng Bình. Sửa thành Quảng Trị sẽ thành sai sử.
+
 ## 8. Dữ liệu liên hệ và showroom
 
 Nguồn: `src/data/site.json`, lấy từ `site.json` của dreamland và everon.
@@ -95,9 +111,9 @@ Nguồn: `src/data/site.json`, lấy từ `site.json` của dreamland và everon
 | Zalo | `0911825151`, `0363089565` |
 | Hotline | `0363 089 565` |
 | Giờ mở cửa | 07:30–21:00 hằng ngày |
-| Showroom 1 | 110 Lý Thường Kiệt, Đồng Phú (trụ sở) |
-| Showroom 2 | 241 Trần Hưng Đạo, Nam Lý |
-| Showroom 3 | MG15 Shophouse Vincom, Lâm Úy |
+| 241 Trần Hưng Đạo | **Trụ sở chính** · văn phòng liên hệ · showroom |
+| 110 Lý Thường Kiệt | Showroom DreamLand (địa chỉ tiền thân 1991) |
+| MG15 Shophouse Vincom | Showroom Everon |
 
 > **Lưu ý:** 2 site con ghi showroom thứ 2 khác nhau (dreamland: Lý Thường Kiệt,
 > everon: Vincom MG15). Đã hợp nhất cả ba vào `site.json`. Nếu có showroom đã
