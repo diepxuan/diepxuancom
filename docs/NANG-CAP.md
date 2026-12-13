@@ -679,3 +679,138 @@ Safety gate: chặn nếu số SP giảm > 5% hoặc về 0. Ghi diff vào PR bo
 ---
 
 *Triển khai: 2026-12-13*
+
+---
+
+## 8. Đối chiếu lại sau khi everon sync xong (2026-12-13)
+
+Sếp yêu cầu đối chiếu lại hai dự án sau khi everon hoàn tất sync. Mọi số kèm
+lệnh kiểm lại được.
+
+### 8.1 Số liệu everon hiện tại
+
+| Chỉ số | Giá trị | Lệnh |
+|---|---|---|
+| Sản phẩm | **440** | `jq length src/data/products.json` |
+| Trang chi tiết prerender | **440** | `ls docs/san-pham \| wc -l` |
+| URL sitemap | **462** | `grep -c '<loc>' docs/sitemap.xml` |
+| `<lastmod>` | **462** (100%) | `grep -c '<lastmod>' docs/sitemap.xml` |
+| Gate assertion | **2.579** | `node scripts/check.mjs` |
+| Ảnh tự lưu | **1.961** | `ls docs/assets/img/products/*/* \| wc -l` |
+| `docs/` | **58,2 MB** | `du -sm docs` |
+
+### 8.2 ĐÍNH CHÍNH: payload — diepxuan **KHÔNG** thua everon
+
+Bảng §0 nói everon nhẹ hơn. **Sai**, vì so sai file. So sánh công bằng phải dùng
+**file client thật sự tải**:
+
+```bash
+# diepxuan — client fetch /data/products.json
+gzip -c site/data/catalog.json | wc -c         # 27.220 bytes
+
+# everon — client fetch data/catalog.json
+gzip -c docs/data/catalog.json | wc -c         # 31.828 bytes
+```
+
+| | Thô | gzip |
+|---|---|---|
+| diepxuan `site/data/catalog.json` | 244 KB | **27,2 KB** |
+| everon `docs/data/catalog.json` | 329 KB | 31,8 KB |
+
+→ diepxuan **nhẹ hơn 5 KB** ở lần tải danh mục. Việc §1.2 nêu "giảm 4×" là sai.
+
+**Lợi thế thật của everon** là **kiến trúc tách tầng cho trang chi tiết**, không
+phải dung lượng:
+
+| | diepxuan | everon |
+|---|---|---|
+| Mở danh mục | 27,2 KB | 31,8 KB |
+| Mở 1 trang chi tiết | tải lại **26,8 KB** (hoặc 5,2 KB nếu đã tách — xem §7) | **2 KB** |
+| Xem 5 SP liên tiếp | ~161 KB | **~42 KB** |
+
+Sau §7 diepxuan **đã tách `data/product/<key>.json`** (5,2 KB/SP) — nên khoảng
+cách này thu hẹp còn ~2,6 lần, không còn 4 lần.
+
+### 8.3 A11y — phần còn lại sau khi diepxuan triển khai §7
+
+diepxuan đã làm `:focus-visible` + `prefers-reduced-motion` (việc #3 §7):
+**8 rule focus-visible, 1 block reduced-motion**.
+
+| | diepxuan | everon |
+|---|---|---|
+| `skip-link` | có | có |
+| `:focus-visible` | **có** (từ 2026-12-13) | có |
+| `prefers-reduced-motion` | **có** (từ 2026-12-13) | có |
+
+→ **Mảng a11y nay hoà.**
+
+### 8.4 Hai bug everon vừa sửa — diepxuan nên kiểm lại có bị không
+
+**Bug A — biến dùng trước khai báo (TDZ)**
+
+```
+Cannot access 'rawSkuCandidates' before initialization
+```
+
+everon sập sync vì code chạy được ở chế độ `--full` nhưng lỗi ở chế độ **hàng đợi**.
+Nguyên nhân: test bằng đường nhánh sai.
+
+> **Kiểm cho diepxuan:** `pull.mjs` có nhiều chế độ (theo brand / danh mục / full).
+> Chạy thử **đúng đường CI sẽ dùng** (`node scripts/pull.mjs` không tham số nếu CI
+> chạy vậy), không chỉ đường thuận tay.
+
+**Bug B — gộp UNION `category_ids` vô điều kiện**
+
+Khi một mã gốc sinh nhiều sản phẩm khác loại, sản phẩm này **thừa kế** danh mục
+của sản phẩm kia:
+
+```
+EPTC25036 "Vỏ gối tựa Vườn Tươi Tốt"
+  → category_ids = ['vo-goi','chan-va-vo-chan','bo-chan-ga','ga']   ← 3 SAI
+```
+
+everon đo được **30/106 SP** trong "Bộ chăn ga" thực ra là Vỏ gối. Đã sửa: chỉ
+union khi hai bản **cùng loại**, và dọn 36 SP.
+
+> **Kiểm cho diepxuan:** `pull.mjs` ghép **953 SP từ 2 nguồn** → nguy cơ trùng khoá
+> **cao hơn** everon. Kiểm nhanh:
+>
+> ```bash
+> node -e "
+> const c=require('./src/data/catalog.json');
+> const k=c.products.map(p=>p.key);
+> console.log('SP:',k.length,'| key trùng:',k.length-new Set(k).size);
+> "
+> ```
+>
+> Kỳ vọng `key trùng: 0`. Nếu > 0 thì có sản phẩm đang đè lên nhau.
+
+### 8.5 Hai việc everon làm đúng, diepxuan đã làm theo một
+
+| Việc | everon | diepxuan |
+|---|---|---|
+| `build --check` so `docs/` với `src/` | có | **đã có** (`.github/workflows/check.yml`, §7) |
+| Script kiểm SKU trùng (`verify-sku.js`) | có | **chưa có** |
+
+`verify-sku.js` của everon đếm nhóm mã gốc bị nhiều loại dùng chung và báo số sản
+phẩm còn thiếu, chạy được `--strict` để chặn CI. Với 953 SP ghép từ 2 nguồn, đây là
+việc nên làm.
+
+### 8.6 Tổng kết đối chiếu 2026-12-13
+
+| Mảng | Ai hơn | Ghi chú |
+|---|---|---|
+| Quy mô dữ liệu | **diepxuan** | 953 vs 440 SP |
+| Gate kiểm chứng | **diepxuan** | 27.327 vs 2.579 assertion |
+| Tài liệu | **diepxuan** | 8 file chuyên biệt + NANG-CAP |
+| Payload danh mục | **diepxuan** | 27,2 KB vs 31,8 KB (đính chính §8.2) |
+| Tự động hoá | **hoà** | beide cron + PR, không tự merge |
+| `<lastmod>` | **hoà** | diepxuan 965/965, everon 462/462 |
+| Tải bất tận + xếp hạng | **hoà** | beide có; everon thêm mã năm |
+| A11y | **hoà** | beide đủ skip-link + focus-visible + reduced-motion |
+| Tách payload chi tiết | **everon** | 2 KB vs 5,2 KB mỗi SP |
+| Kiểm SKU trùng | **everon** | `verify-sku.js` |
+| Ảnh trong repo | **diepxuan** | 0 vs 58 MB (hotlink vs tự lưu) |
+
+**Việc duy nhất diepxuan còn thực sự thiếu so với everon:** script kiểm SKU trùng.
+
