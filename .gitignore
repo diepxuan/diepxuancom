@@ -27,3 +27,5 @@ src/data/product/
 # Ghi chú: KHÔNG ignore *.php
 # File PHP xuất hiện trong repo này là dấu hiệu bất thường và phải
 # hiển thị trong `git status` để phát hiện kịp thời. Xem docs/SECURITY.md.
+.screenshots/
+/*.png
