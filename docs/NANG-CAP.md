@@ -1,6 +1,6 @@
 # NÂNG CẤP.md — Đối chiếu diepxuan.com với everon.site
 
-> **Trạng thái:** đề xuất, viết 2026-12-12, bổ sung đối chiếu dreamland 2026-12-13. Chưa triển khai.
+> **Trạng thái:** ✅ **ĐÃ TRIỂN KHAI TOÀN BỘ** ngày 2026-12-13 (PR #8). Xem §7 để biết kết quả.
 > **Mục đích:** liệt kê những gì hai site con (`everon.site`, `dreamlandvn.com`)
 > đang làm tốt hơn `diepxuan.com`, kèm số đo thật và cách áp dụng. Dùng làm
 > backlog cải tiến.
@@ -603,3 +603,79 @@ Khi đối chiếu lại 2026-12-13, phát hiện hai chỗ trong §1 và §2 c�
 **Bài học quy trình:** hai con số trên được ghi mà không kèm lệnh đo. Nay mọi
 số trong §6 đều có lệnh kiểm lại được — nên chép lệnh vào PR description khi
 sửa tài liệu lần sau.
+
+---
+
+## 7. Kết quả triển khai (2026-12-13)
+
+Cả 5 việc ưu tiên đã làm.
+
+| # | Việc | Kết quả | Kiểm chứng |
+|---|---|---|---|
+| 1 | `sitemap` `<lastmod>` | **965/965 URL** có lastmod | `[9g]` check |
+| 2 | Payload 3 tầng | `catalog.json` 26,6 KB gzip + 953 file chi tiết TB 5,2 KB | `[9h]` check |
+| 3 | `:focus-visible` + `prefers-reduced-motion` | 8 rule focus-visible, 1 block reduced-motion | `[9i]` check |
+| 4 | Tải bất tận + xếp hạng | `rank.js` + `IntersectionObserver`, 48 SP/đợt | `[9j]` check |
+| 5 | Tự động đồng bộ | `.github/workflows/sync.yml` cron 02:00 UTC | — |
+
+### Chi tiết từng việc
+
+**1. `<lastmod>` trong sitemap**
+
+`build.mjs` gắn `lastmod` cho mọi URL:
+- Trang sản phẩm + danh mục: lấy `generatedAt` của lần pull (nội dung chỉ đổi
+  khi dữ liệu nguồn đổi)
+- Trang tĩnh (giới thiệu, liên hệ, 8 chính sách): ngày build
+
+**2. Payload 3 tầng**
+
+| Tầng | File | Dung lượng | Dùng khi |
+|---|---|---|---|
+| 1 | `data/catalog.json` | 238 KB / **26,6 KB gzip** | Mở danh mục, lưới + bộ lọc |
+| 2 | `data/product/<key>.json` | 953 file, TB **5,2 KB** | Mở 1 trang chi tiết |
+| 3 | `src/data/catalog.json` | 629 KB | Chỉ build, không phục vụ web |
+
+**3. Accessibility**
+
+`:focus-visible` (không dùng `:focus`) — chỉ hiện vòng khi điều hướng bàn phím.
+`prefers-reduced-motion` — tắt animation/transition khi OS yêu cầu.
+
+**4. Xếp hạng + tải bất tận**
+
+`src/assets/js/rank.js` — điểm + xoay vòng theo **giờ UTC**:
+- Cùng giờ → mọi khách thấy giống nhau (cache CDN được)
+- Sang giờ khác → đổi thứ tự
+- **Không random mỗi F5** (làm khách không tìm lại được SP vừa thấy)
+
+Điểm: có ảnh 3.0 · >1 biến thể 2.0 · có giá 1.5 · có danh mục 0.5
+
+Khác everon: không dùng mã năm trong SKU làm tiêu chí, vì diepxuan gộp 2 nhãn
+với quy ước đặt mã khác nhau.
+
+`IntersectionObserver` với `rootMargin: 320px` — tự tải khi cuộn gần cuối.
+Vẫn giữ nút "Xem thêm" làm dự phòng khi JS lỗi.
+
+**5. Tự động đồng bộ**
+
+`.github/workflows/sync.yml`: cron 02:00 UTC (09:00 VN), chạy `pull.mjs` →
+`build.mjs` → `check.mjs` → **mở PR**, không tự merge.
+
+Safety gate: chặn nếu số SP giảm > 5% hoặc về 0. Ghi diff vào PR body.
+
+> **Vì sao không tự merge:** everon đã 3 lần nhận PR sync chứa dữ liệu sai
+> (gộp nhầm SKU). Tự động hoá không thay thế được việc đọc diff.
+
+`.github/workflows/check.yml`: chạy mọi PR — build lại từ `src/`, fail nếu
+`site/` lệch (bắt trường hợp sửa tay output hoặc quên build).
+
+### Còn chưa làm
+
+| Việc | Lý do |
+|---|---|
+| Tự lưu ảnh trong repo | 267 MB — quyết định trước là hotlink. Nếu muốn độc lập CDN, xem §5 cách 2 |
+| Lọc "còn hàng" | **Bị chặn**: 0/953 SP có `stock` trong nguồn |
+| Analytics | Chưa chọn dịch vụ |
+
+---
+
+*Triển khai: 2026-12-13*

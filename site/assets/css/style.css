@@ -1060,3 +1060,52 @@ a:focus {
 .dx-grid--spaced {
   margin-top: 32px;
 }
+
+/* ==========================================================================
+   Accessibility (học từ everon.site)
+   ========================================================================== */
+
+/*
+ * :focus-visible thay vì :focus — chỉ hiện vòng khi điều hướng bằng bàn phím,
+ * không hiện khi bấm chuột (bấm chuột mà hiện vòng là nhiễu thị giác).
+ * Cần cho a11y: người dùng bàn phím phải thấy mình đang ở đâu.
+ */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--dx-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/*
+ * Tôn trọng cài đặt giảm chuyển động của hệ điều hành.
+ * Người bị rối loạn tiền đình / nhạy cảm chuyển động bật cứng này.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .dx-pcard:hover {
+    transform: none;
+  }
+}
+
+/* Sentinel cho tải bất tận — không chiếm chỗ, chỉ để quan sát */
+.dx-sentinel {
+  height: 1px;
+}

@@ -163,6 +163,33 @@ Xem cấu hình mẫu đầy đủ trong [ENVIRONMENT.md](ENVIRONMENT.md#2-cấu
 | Sửa xong vẫn như cũ | Chưa `git pull` trên server | `git pull origin main` |
 | `mismatched algorithms: client sha1; server sha256` | Clone repo SHA-256 vào repo SHA-1 | Clone lại sạch, không dùng mirror cũ |
 
+## 7b. CI/CD — GitHub Actions
+
+| Workflow | Chạy khi | Việc |
+|---|---|---|
+| `check.yml` | Mọi PR + push main | Build lại từ `src/`, fail nếu `site/` lệch; chạy `check.mjs`; chặn file PHP |
+| `sync.yml` | Cron 02:00 UTC (09:00 VN) | `pull.mjs` → `build.mjs` → `check.mjs` → **mở PR** |
+
+### Vì sao `check.yml` build lại rồi so sánh
+
+`site/` là output nhưng vẫn nằm trong git (nginx phục vụ trực tiếp). Nếu ai
+sửa tay `site/` mà quên `src/`, hoặc sửa `src/` mà quên build, output lệch
+nguồn. Workflow build lại và fail nếu có diff.
+
+### Vì sao `sync.yml` KHÔNG tự merge
+
+everon đã **3 lần** nhận PR sync chứa dữ liệu sai (gộp nhầm SKU). Tự động
+hoá không thay thế được việc đọc diff.
+
+Safety gate trong `sync.yml`:
+- Chặn nếu số SP về **0**
+- Chặn nếu giảm **> 5%** (dùng `workflow_dispatch` với `force=true` nếu đúng ý)
+- Ghi diff vào PR body để người duyệt thấy ngay
+
+### Chạy tay
+
+Actions → "Sync dữ liệu" → Run workflow.
+
 ## 8. Việc định kỳ
 
 | Việc | Tần suất | Lệnh |

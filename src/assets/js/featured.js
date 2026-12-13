@@ -68,7 +68,7 @@
     return out;
   }
 
-  fetch("/data/products.json")
+  fetch("/data/catalog.json")
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();

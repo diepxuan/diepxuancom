@@ -1,0 +1,76 @@
+# .github/workflows/check.yml — cổng kiểm chứng, chạy mọi PR
+#
+# Học từ `.github/workflows/check.yml` của diepxuan/dreamland và
+# diepxuan/everon. Mục đích: không cho merge nếu output không khớp nguồn.
+#
+# Vì sao cần: `site/` là output sinh tự động nhưng vẫn nằm trong git (để nginx
+# phục vụ trực tiếp). Nếu ai sửa tay `site/` mà quên sửa `src/`, hoặc sửa
+# `src/` mà quên build lại, output sẽ lệch nguồn — workflow này bắt được.
+name: Check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 1) Build lại từ src/ — phải cho ra kết quả y hệt output đang commit.
+      #    Lệch = ai đó sửa tay site/ hoặc quên build.
+      - name: Build lại từ src
+        run: node scripts/build.mjs
+
+      - name: Output phải khớp nguồn (không sửa tay site/)
+        run: |
+          if [ -n "$(git status --porcelain site/)" ]; then
+            echo "::error::site/ không khớp src/. Chạy 'node scripts/build.mjs' rồi commit."
+            git status --porcelain site/ | head -20
+            echo ""
+            echo "Các file lệch (tối đa 20):"
+            git diff --stat site/ | head -20
+            exit 1
+          fi
+          echo "✓ site/ khớp src/"
+
+      # 2) Gate chính: 30.000+ assertion
+      - name: Kiểm chứng (check.mjs)
+        run: node scripts/check.mjs
+
+      # 3) Dữ liệu nguồn còn sống không (chỉ cảnh báo, không chặn PR vì
+      #    site con có thể tạm down mà không phải lỗi của repo này)
+      - name: Nguồn dữ liệu còn sống
+        continue-on-error: true
+        run: |
+          for u in \
+            https://dreamlandvn.com/data/catalog.json \
+            https://everon.site/data/catalog.json
+          do
+            printf '%-50s ' "$u"
+            curl -sf -o /dev/null -m 30 -w '%{http_code}\n' "$u" || echo "KHÔNG TRUY CẬP ĐƯỢC"
+          done
+
+      # 4) Không có file PHP lọt vào (repo này cam kết không PHP)
+      - name: Không có file PHP
+        run: |
+          found=$(find . -name '*.php' -not -path './.git/*' | head -10)
+          if [ -n "$found" ]; then
+            echo "::error::Phát hiện file PHP trong repo tĩnh"
+            echo "$found"
+            exit 1
+          fi
+          echo "✓ Không có file PHP"
