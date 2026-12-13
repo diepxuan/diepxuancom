@@ -350,8 +350,11 @@ async function main() {
     "chinh-sach-bao-mat", "dieu-khoan-dich-vu", "huong-dan-mua-hang",
     "cau-hoi-thuong-gap", "he-thong-cua-hang",
   ];
-  // Mọi trang phải có đủ 8 link chính sách trong footer
-  const pagesWithFooter = html.slice(0, 120); // đủ để bắt regression
+  // Mọi trang phải có đủ 8 link chính sách trong footer.
+  // Kiểm 150 trang rải đều (không lấy 150 trang đầu — chúng cùng template,
+  // trùng lặp vô ích; rải đều bắt được cả trang tĩnh lẫn trang sinh tự động).
+  const step = Math.max(1, Math.floor(html.length / 150));
+  const pagesWithFooter = html.filter((_, i) => i % step === 0);
   let missingFooterLinks = 0;
   for (const f of pagesWithFooter) {
     const h2 = await readFile(f, "utf8");
@@ -378,6 +381,39 @@ async function main() {
   check(homeFooter && homeFooter[0].includes("Thuận Đức"), "footer có địa chỉ ĐKKD (Thuận Đức)");
   check(homeFooter && homeFooter[0].includes("Trụ sở"), "footer có nhãn Trụ sở");
   check(homeFooter && /Quảng Trị/.test(homeFooter[0]), "footer dùng tỉnh Quảng Trị");
+
+  // --- 9l2. Bố cục footer 2 cột ---------------------------------------
+  console.log("\n[9l2] Bố cục footer");
+  check(homeFooter && /dx-footer__grid/.test(homeFooter[0]), "footer dùng lưới .dx-footer__grid");
+  check(homeFooter && /dx-footer__brand\b/.test(homeFooter[0]), "footer có khối thương hiệu");
+  check(homeFooter && /dx-footer__policy/.test(homeFooter[0]), "footer có cột chính sách");
+
+  const footerCss = css.match(/\.dx-footer__grid \{[^}]*\}/);
+  check(footerCss !== null, "có rule .dx-footer__grid");
+  check(
+    /\.dx-footer__cols\b/.test(css) === false,
+    "không còn rule .dx-footer__cols cũ (gây xung đột)"
+  );
+
+  // Desktop phải là 2 cột 2fr 1fr
+  const gridDesktop = css.match(/@media \(min-width: 720px\)[\s\S]{0,400}?\.dx-footer__grid \{([^}]*)\}/);
+  check(
+    gridDesktop && /2fr/.test(gridDesktop[1]),
+    "desktop footer là 2 cột (có 2fr)"
+  );
+
+  // Địa chỉ không được lặp "Đồng Hới, Quảng Trị" quá 2 lần trong footer
+  if (homeFooter) {
+    const repeats = (homeFooter[0].match(/Đồng Hới, Quảng Trị/g) || []).length;
+    check(repeats <= 2, `địa chỉ không lặp quá 2 lần (${repeats})`);
+  }
+
+  // Mobile phải chừa chỗ cho FAB
+  const mobileFab = css.match(/@media \(max-width: 720px\)[\s\S]{0,600}?\.dx-footer \{([^}]*)\}/);
+  check(
+    mobileFab && /padding-bottom/.test(mobileFab[1]),
+    "mobile footer chừa padding-bottom cho FAB"
+  );
 
   // --- 9m. Không còn địa chỉ hiện tại ghi Quảng Bình -------------------
   console.log("\n[9m] Tỉnh trong địa chỉ");

@@ -437,11 +437,12 @@ a:focus {
 
 .dx-footer {
   margin-top: 64px;
-  padding-block: 36px;
+  padding-block: 40px 28px;
   border-top: 1px solid var(--dx-border);
   background: var(--dx-bg-alt);
   color: var(--dx-text-muted);
   font-size: 14px;
+  line-height: 1.6;
 }
 
 .dx-footer__inner {
@@ -1062,34 +1063,80 @@ a:focus {
   }
 }
 
-/* --- Footer nhiều cột --------------------------------------------------- */
+/* --- Footer: lưới 2 cột -------------------------------------------------
+ * Học từ dreamlandvn.com: cột thương hiệu rộng gấp đôi cột chính sách.
+ * Mobile: 1 cột. Desktop (>=720px): 2fr 1fr.
+ *
+ * VÌ SAO KHÔNG 3 CỘT ĐỀU NHAU (bản cũ): nội dung lệch — cột công ty 146 ký tự
+ * (trống nửa dưới), cột chính sách 8 dòng (cao gấp đôi). Footer trông rỗng.
+ */
 
-.dx-footer__cols {
+.dx-footer__grid {
   display: grid;
-  gap: 28px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  margin-bottom: 28px;
+  gap: 32px;
+  grid-template-columns: 1fr;
 }
 
-.dx-footer__title {
-  margin: 0 0 8px;
+@media (min-width: 720px) {
+  .dx-footer__grid {
+    grid-template-columns: 2fr 1fr;
+    gap: 48px;
+  }
+}
+
+.dx-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--dx-text);
 }
 
-.dx-footer__cols p {
+.dx-footer__brand-col p {
   margin: 0 0 6px;
 }
 
-.dx-footer__cols .dx-footer__links {
+.dx-footer__title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dx-text);
+}
+
+.dx-footer__policy-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
   gap: 6px;
 }
 
-.dx-footer__inner--bottom {
-  padding-top: 20px;
+/* 8 link chia 2 cột con từ 480px để footer không quá cao */
+@media (min-width: 480px) {
+  .dx-footer__policy-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+.dx-footer__bottom {
+  margin-top: 32px;
+  padding-top: 18px;
   border-top: 1px solid var(--dx-border);
   font-size: 13px;
+}
+
+.dx-footer__bottom p {
+  margin: 0;
+}
+
+/* Mobile: chừa chỗ cho FAB, tránh che dòng bản quyền (học everon.site) */
+@media (max-width: 720px) {
+  .dx-footer {
+    padding-bottom: 88px;
+  }
 }
 
 /* --- Tiện ích ----------------------------------------------------------- */
@@ -1163,9 +1210,3 @@ summary:focus-visible,
   color: var(--dx-text-muted);
 }
 
-/* Danh sách địa điểm trong footer: không dùng dấu đầu dòng */
-.dx-footer__links--plain {
-  display: grid;
-  gap: 6px;
-  list-style: none;
-}

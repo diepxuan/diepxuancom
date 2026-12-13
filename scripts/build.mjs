@@ -201,57 +201,59 @@ function contactFab() {
 }
 
 function footer() {
+  /*
+   * Bố cục 2 cột (học từ dreamlandvn.com): cột trái rộng gấp đôi (`2fr 1fr`).
+   *
+   * VÌ SAO KHÔNG 3 CỘT ĐỀU NHAU:
+   *   3 cột `1fr 1fr 1fr` làm nội dung lệch — cột công ty 146 ký tự (trống nửa
+   *   dưới), cột chính sách 8 dòng (cao gấp đôi). Footer trông rỗng và cao.
+   *
+   * Địa chỉ gộp 1 dòng "Showroom: A · B — Đồng Hới" thay vì lặp
+   * "Đồng Hới, Quảng Trị" 4 lần như trước.
+   */
   const policyLinks = POLICIES.map(
     (p) => `          <li><a href="/${p.slug}.html">${esc(p.title)}</a></li>`
   ).join("\n");
 
-  const hq = (SITE.locations || []).find((l) => l.is_headquarters);
-  const registered = SITE.company?.registered_address || "";
   const tax = SITE.company?.tax_id || "3100349022";
+  const registered = SITE.company?.registered_address || "";
   const hotline = SITE.hotline || {};
+  const zaloPhones = (SITE.zalo || []).map((z) => esc(z.phone)).join(" · ");
 
-  // Danh sách địa điểm: trụ sở trước, showroom sau
-  const locLines = (SITE.locations || [])
-    .map((l) => {
-      const kind = l.is_headquarters ? "Trụ sở" : "Showroom";
-      return `          <li><strong>${esc(kind)}:</strong> ${esc(l.address)}</li>`;
-    })
-    .join("\n");
+  // Địa điểm: gộp tên đường, không lặp tên thành phố/tỉnh
+  const locs = (SITE.locations || []).map((l) => ({
+    kind: l.is_headquarters ? "Trụ sở" : "Showroom",
+    short: l.name,
+  }));
+  const locLine = locs.map((l) => `${esc(l.kind)}: ${esc(l.short)}`).join(" · ");
 
   return `  <footer class="dx-footer">
     <div class="dx-container">
-      <div class="dx-footer__cols">
-        <div>
-          <p class="dx-footer__title">${esc(SITE.company?.name || "Công ty TNHH Điệp Xuân")}</p>
+      <div class="dx-footer__grid">
+        <div class="dx-footer__brand-col">
+          <div class="dx-footer__brand">
+            <span class="dx-logo__mark" aria-hidden="true">ĐX</span>
+            <span>${esc(SITE.company?.name || "Công ty TNHH Điệp Xuân")}</span>
+          </div>
           <p>GPĐKKD ${esc(tax)}</p>
           <p>Địa chỉ: ${esc(registered)}</p>
+          <p>${locLine} — Đồng Hới, ${esc(SITE.company?.province || "Quảng Trị")}.</p>
           <p>Hotline: <a href="tel:+84${phoneUrl(hotline.phone || "").replace(
             /^0/,
             ""
-          )}">${esc(hotline.display || hotline.phone || "")}</a></p>
-          <p>Zalo: ${(SITE.zalo || [])
-            .map((z) => esc(z.phone))
-            .join(" · ")}</p>
+          )}">${esc(hotline.display || hotline.phone || "")}</a>
+             · Zalo: ${zaloPhones}</p>
         </div>
-        <div>
-          <p class="dx-footer__title">Địa điểm</p>
-          <ul class="dx-footer__links dx-footer__links--plain">
-${locLines}
-          </ul>
-        </div>
-        <div>
-          <p class="dx-footer__title">Chính sách &amp; hỗ trợ</p>
-          <ul class="dx-footer__links">
+
+        <nav class="dx-footer__policy" aria-label="Chính sách và hỗ trợ">
+          <h2 class="dx-footer__title">Chính sách &amp; hỗ trợ</h2>
+          <ul class="dx-footer__policy-list">
 ${policyLinks}
           </ul>
-        </div>
+        </nav>
       </div>
-      <div class="dx-footer__inner dx-footer__inner--bottom">
-        <ul class="dx-footer__links">
-          <li><a href="/gioi-thieu.html">Giới thiệu</a></li>
-          <li><a href="/san-pham/">Sản phẩm</a></li>
-          <li><a href="/lien-he.html">Liên hệ</a></li>
-        </ul>
+
+      <div class="dx-footer__bottom">
         <p>&copy; <span data-current-year>2026</span> ${esc(
           SITE.company?.name || "Công ty TNHH Điệp Xuân"
         )}. Bảo lưu mọi quyền.</p>
@@ -263,6 +265,7 @@ ${contactFab()}
   <script src="${asset("main", "/assets/js/main.js")}"></script>
   <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>`;
 }
+
 
 function productIndexPage(products, categories) {
   const byBrand = {};
