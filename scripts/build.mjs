@@ -202,35 +202,59 @@ function contactFab() {
 
 function footer() {
   const policyLinks = POLICIES.map(
-    (p) => `        <li><a href="/${p.slug}.html">${esc(p.title)}</a></li>`
+    (p) => `          <li><a href="/${p.slug}.html">${esc(p.title)}</a></li>`
   ).join("\n");
+
+  const hq = (SITE.locations || []).find((l) => l.is_headquarters);
+  const registered = SITE.company?.registered_address || "";
+  const tax = SITE.company?.tax_id || "3100349022";
+  const hotline = SITE.hotline || {};
+
+  // Danh sách địa điểm: trụ sở trước, showroom sau
+  const locLines = (SITE.locations || [])
+    .map((l) => {
+      const kind = l.is_headquarters ? "Trụ sở" : "Showroom";
+      return `          <li><strong>${esc(kind)}:</strong> ${esc(l.address)}</li>`;
+    })
+    .join("\n");
 
   return `  <footer class="dx-footer">
     <div class="dx-container">
       <div class="dx-footer__cols">
         <div>
-          <p class="dx-footer__title">Công ty TNHH Điệp Xuân</p>
-          <p>GPĐKKD 3100349022</p>
-          <p>110 Lý Thường Kiệt, Đồng Phú, Đồng Hới, Quảng Bình</p>
-          <p>Hotline: <a href="tel:+84363089565">0363 089 565</a></p>
+          <p class="dx-footer__title">${esc(SITE.company?.name || "Công ty TNHH Điệp Xuân")}</p>
+          <p>GPĐKKD ${esc(tax)}</p>
+          <p>Địa chỉ: ${esc(registered)}</p>
+          <p>Hotline: <a href="tel:+84${phoneUrl(hotline.phone || "").replace(
+            /^0/,
+            ""
+          )}">${esc(hotline.display || hotline.phone || "")}</a></p>
+          <p>Zalo: ${(SITE.zalo || [])
+            .map((z) => esc(z.phone))
+            .join(" · ")}</p>
         </div>
         <div>
-          <p class="dx-footer__title">Sản phẩm</p>
-          <ul class="dx-footer__links">
-            <li><a href="/san-pham/">Tất cả sản phẩm</a></li>
-            <li><a href="/gioi-thieu.html">Giới thiệu</a></li>
-            <li><a href="/lien-he.html">Liên hệ</a></li>
+          <p class="dx-footer__title">Địa điểm</p>
+          <ul class="dx-footer__links dx-footer__links--plain">
+${locLines}
           </ul>
         </div>
         <div>
-          <p class="dx-footer__title">Chính sách</p>
+          <p class="dx-footer__title">Chính sách &amp; hỗ trợ</p>
           <ul class="dx-footer__links">
 ${policyLinks}
           </ul>
         </div>
       </div>
       <div class="dx-footer__inner dx-footer__inner--bottom">
-        <p>&copy; <span data-current-year>2026</span> Công ty TNHH Điệp Xuân. Bảo lưu mọi quyền.</p>
+        <ul class="dx-footer__links">
+          <li><a href="/gioi-thieu.html">Giới thiệu</a></li>
+          <li><a href="/san-pham/">Sản phẩm</a></li>
+          <li><a href="/lien-he.html">Liên hệ</a></li>
+        </ul>
+        <p>&copy; <span data-current-year>2026</span> ${esc(
+          SITE.company?.name || "Công ty TNHH Điệp Xuân"
+        )}. Bảo lưu mọi quyền.</p>
       </div>
     </div>
   </footer>
@@ -240,7 +264,6 @@ ${contactFab()}
   <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>`;
 }
 
-/** Trang danh sách sản phẩm có bộ lọc client-side. */
 function productIndexPage(products, categories) {
   const byBrand = {};
   for (const p of products) byBrand[p.brand] = (byBrand[p.brand] || 0) + 1;
@@ -668,12 +691,14 @@ function policyPage(pol) {
 ${(SITE.locations || [])
   .map(
     (l) => `          <article class="dx-card">
+            <p class="dx-card__role">${esc(l.role || (l.is_headquarters ? "Trụ sở" : "Showroom"))}</p>
             <h2 class="dx-card__title">${esc(l.name)}</h2>
             <p class="dx-card__text">${esc(l.address)}</p>
             <p class="dx-card__text">Giờ mở cửa: ${esc(l.hours || "")}</p>
             <p class="dx-card__link"><a href="tel:+84${phoneUrl(l.phone).replace(/^0/, "")}">${esc(
       l.phone
     )}</a></p>
+            ${l.note ? `<p class="dx-card__note">${esc(l.note)}</p>` : ""}
           </article>`
   )
   .join("\n")}
@@ -799,7 +824,15 @@ async function main() {
       .replace(/src="(\/?)assets\/js\/products\.js(\?v=[^"]*)?"/g,
         `src="${asset("products", "/assets/js/products.js")}"`);
 
-    // Chèn nút liên hệ nổi ngay trước </body> nếu chưa có
+    // Thay footer cũ (3 link) bằng footer chung (11 link + địa điểm + địa chỉ pháp nhân).
+    // LÝ DO: 4 trang tĩnh trong src/ có footer viết tay riêng, thiếu 8 link chính sách.
+    // Thay ở đây để mọi trang dùng CÙNG một footer, sửa 1 chỗ là đổi toàn site.
+    html = html.replace(
+      /<footer class="dx-footer">[\s\S]*?<\/footer>/,
+      footer().split("\n\n${contactFab()}")[0] + "\n  "
+    );
+
+    // Chèn nút liên hệ nổi + script nếu chưa có
     if (!html.includes("data-contact-fab")) {
       html = html.replace("</body>", `${contactFab()}</body>`);
     }

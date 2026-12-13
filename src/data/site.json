@@ -7,7 +7,9 @@
     "tax_id": "3100349022",
     "founded": 2006,
     "predecessor_since": 1991,
-    "serving": ["Quảng Bình", "Quảng Trị", "Thừa Thiên Huế"]
+    "serving": ["Quảng Trị", "Quảng Bình", "Thừa Thiên Huế"],
+    "registered_address": "Khu làng nghề Thuận Đức, Đồng Hới, Quảng Trị",
+    "province": "Quảng Trị"
   },
   "cta": {
     "primary": "zalo",
@@ -29,28 +31,33 @@
   },
   "locations": [
     {
-      "id": "ly-thuong-kiet",
-      "name": "110 Lý Thường Kiệt",
-      "role": "Trụ sở",
-      "address": "110 Lý Thường Kiệt, Đồng Phú, Đồng Hới, Quảng Bình",
-      "phone": "0363 089 565",
-      "hours": "07:30–21:00"
-    },
-    {
       "id": "tran-hung-dao",
       "name": "241 Trần Hưng Đạo",
-      "role": "Showroom",
-      "address": "241 Trần Hưng Đạo, Nam Lý, Đồng Hới, Quảng Bình",
+      "role": "Trụ sở chính · Văn phòng liên hệ · Showroom",
+      "address": "241 Trần Hưng Đạo, Nam Lý 2, Đồng Hới, Quảng Trị",
       "phone": "0363 089 565",
-      "hours": "07:30–21:00"
+      "hours": "07:30–21:00",
+      "is_headquarters": true,
+      "note": "241 và 243 là 2 gian liền kề đã thông nhau; dùng 241 làm địa chỉ chính."
+    },
+    {
+      "id": "ly-thuong-kiet",
+      "name": "110 Lý Thường Kiệt",
+      "role": "Showroom DreamLand",
+      "address": "110 Lý Thường Kiệt, Đồng Phú, Đồng Hới, Quảng Trị",
+      "phone": "0363 089 565",
+      "hours": "07:30–21:00",
+      "is_headquarters": false,
+      "note": "Địa chỉ tiền thân từ 1991. Sau khi lập trụ sở chính tại 241 Trần Hưng Đạo, nơi đây thành showroom DreamLand."
     },
     {
       "id": "mg15-vincom",
       "name": "MG15 Shophouse Vincom",
-      "role": "Showroom",
-      "address": "MG15 Shophouse Vincom, Lâm Úy, Đồng Hới, Quảng Bình",
+      "role": "Showroom Everon",
+      "address": "MG15 Shophouse Vincom, Lâm Úy, Đồng Hới, Quảng Trị",
       "phone": "0363 089 565",
-      "hours": "07:30–21:00"
+      "hours": "07:30–21:00",
+      "is_headquarters": false
     }
   ],
   "brands": [
@@ -65,8 +72,10 @@
   },
   "_sources": {
     "company": "https://github.com/diepxuan/.github/blob/main/profile/README.md",
+    "registered_address": "Footer diepxuan/dreamland và diepxuan/everon",
+    "province": "Xác nhận của chủ dự án 2026-12-13: Quảng Bình và Quảng Trị đã sáp nhập, nay là tỉnh Quảng Trị",
+    "locations": "Xác nhận 2026-12-13: 241 THĐ = trụ sở chính + văn phòng liên hệ + showroom; 110 LTK = showroom DreamLand (tiền thân); MG15 Vincom = showroom Everon",
     "zalo_hotline_hours": "site.json của diepxuan/dreamland và diepxuan/everon (giống nhau)",
-    "locations": "Hợp nhất từ 2 site con: Lý Thường Kiệt (dreamland), Trần Hưng Đạo (cả hai), MG15 Vincom (everon)",
     "shipping": "https://everon.site/chinh-sach-van-chuyen.html"
   }
 }

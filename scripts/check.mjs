@@ -343,6 +343,57 @@ async function main() {
     }
   }
 
+  // --- 9l. Footer đồng nhất: đủ 8 link chính sách ----------------------
+  console.log("\n[9l] Footer đồng nhất");
+  const POLICY_SLUGS_LIST = [
+    "chinh-sach-bao-hanh", "chinh-sach-doi-tra", "chinh-sach-van-chuyen",
+    "chinh-sach-bao-mat", "dieu-khoan-dich-vu", "huong-dan-mua-hang",
+    "cau-hoi-thuong-gap", "he-thong-cua-hang",
+  ];
+  // Mọi trang phải có đủ 8 link chính sách trong footer
+  const pagesWithFooter = html.slice(0, 120); // đủ để bắt regression
+  let missingFooterLinks = 0;
+  for (const f of pagesWithFooter) {
+    const h2 = await readFile(f, "utf8");
+    const fm = h2.match(/<footer[\s\S]*?<\/footer>/);
+    if (!fm) {
+      missingFooterLinks++;
+      continue;
+    }
+    for (const slug of POLICY_SLUGS_LIST) {
+      if (!fm[0].includes(slug)) {
+        missingFooterLinks++;
+        if (missingFooterLinks <= 3)
+          fail(`footer thiếu link ${slug}: ${path.relative(SITE, f)}`);
+        break;
+      }
+    }
+  }
+  check(missingFooterLinks === 0, `footer mọi trang đủ 8 link chính sách (${missingFooterLinks} thiếu)`);
+
+  // Footer phải có địa chỉ pháp nhân + trụ sở
+  const homeFooter = (await readFile(path.join(SITE, "index.html"), "utf8")).match(
+    /<footer[\s\S]*?<\/footer>/
+  );
+  check(homeFooter && homeFooter[0].includes("Thuận Đức"), "footer có địa chỉ ĐKKD (Thuận Đức)");
+  check(homeFooter && homeFooter[0].includes("Trụ sở"), "footer có nhãn Trụ sở");
+  check(homeFooter && /Quảng Trị/.test(homeFooter[0]), "footer dùng tỉnh Quảng Trị");
+
+  // --- 9m. Không còn địa chỉ hiện tại ghi Quảng Bình -------------------
+  console.log("\n[9m] Tỉnh trong địa chỉ");
+  const CURRENT_ADDR = /(241 Trần Hưng Đạo|110 Lý Thường Kiệt|MG15 Shophouse Vincom)[^<]{0,90}Quảng Bình/;
+  let oldProvince = 0;
+  for (const f of html) {
+    const h2 = await readFile(f, "utf8");
+    // Bỏ phần lịch sử (trong <table> mốc phát triển) trước khi kiểm
+    const noHistory = h2.replace(/<tr>\s*<td>\d{4}<\/td>[\s\S]*?<\/tr>/g, "");
+    if (CURRENT_ADDR.test(noHistory)) {
+      oldProvince++;
+      if (oldProvince <= 3) fail(`địa chỉ hiện tại ghi Quảng Bình: ${path.relative(SITE, f)}`);
+    }
+  }
+  check(oldProvince === 0, `không địa chỉ hiện tại nào ghi Quảng Bình (${oldProvince} sai)`);
+
   // --- 10. Không có mã chạy phía server --------------------------------
   console.log("\n[10] Không PHP");
   const php = files.filter((f) => /\.(php|phtml)$/i.test(f));

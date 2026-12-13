@@ -361,13 +361,33 @@ export const POLICIES = [
     title: "Hệ thống cửa hàng",
     desc: "Địa chỉ, giờ mở cửa và số điện thoại các showroom của Điệp Xuân tại Đồng Hới, Quảng Bình.",
     intro:
-      "Điệp Xuân có showroom tại thành phố Đồng Hới, tỉnh Quảng Bình. Giờ mở cửa 07:30–21:00 hằng ngày.",
+      "Trụ sở chính và các showroom của Điệp Xuân tại thành phố Đồng Hới. Giờ mở cửa 07:30–21:00 hằng ngày.",
     locations: true,
     sections: [
       {
+        h: "Vai trò từng địa điểm",
+        table: {
+          head: ["Địa điểm", "Vai trò"],
+          rows: [
+            [
+              "241 Trần Hưng Đạo",
+              "Trụ sở chính — văn phòng liên hệ và showroom. Nơi tiếp nhận bảo hành, đổi trả.",
+            ],
+            [
+              "110 Lý Thường Kiệt",
+              "Showroom DreamLand. Địa chỉ tiền thân từ 1991; sau khi lập trụ sở tại 241 Trần Hưng Đạo, nơi đây thành showroom DreamLand.",
+            ],
+            [
+              "MG15 Shophouse Vincom",
+              "Showroom Everon.",
+            ],
+          ],
+        },
+      },
+      {
         h: "Khu vực phục vụ",
         body: [
-          "Quảng Bình, Quảng Trị và Thừa Thiên Huế.",
+          "Quảng Trị, Quảng Bình và Thừa Thiên Huế.",
           "Các tỉnh thành khác: giao qua đối tác vận chuyển.",
         ],
       },

@@ -1146,3 +1146,26 @@ summary:focus-visible,
 .dx-sentinel {
   height: 1px;
 }
+
+/* Vai trò địa điểm (Trụ sở / Showroom) trên card */
+.dx-card__role {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--dx-primary);
+}
+
+.dx-card__note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--dx-text-muted);
+}
+
+/* Danh sách địa điểm trong footer: không dùng dấu đầu dòng */
+.dx-footer__links--plain {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
