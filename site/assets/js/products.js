@@ -38,10 +38,15 @@
 
   function card(p) {
     var href = "/san-pham/" + encodeURIComponent(p.k) + "/";
+    // Khung vuông + ảnh nền mờ lấp phần trống (kỹ thuật của dreamland,
+    // nhưng dùng 2 thẻ <img> thay vì inline style vì CSP `style-src 'self'`).
     var img = p.c
-      ? '<img class="dx-pcard__img" src="' + esc(p.c) + '" alt="' + esc(p.n) +
-        '" width="' + (p.w || 600) + '" height="' + (p.h || 600) + '" loading="lazy" decoding="async">'
-      : '<div class="dx-pcard__img dx-pcard__img--empty" aria-hidden="true"></div>';
+      ? '<div class="dx-pcard__media">' +
+        '<img class="dx-pcard__bg" src="' + esc(p.c) + '" alt="" aria-hidden="true" loading="lazy" decoding="async">' +
+        '<img class="dx-pcard__img" src="' + esc(p.c) + '" alt="' + esc(p.n) +
+        '" width="' + (p.w || 600) + '" height="' + (p.h || 600) + '" loading="lazy" decoding="async">' +
+        '</div>'
+      : '<div class="dx-pcard__media"><div class="dx-pcard__img--empty" aria-hidden="true"></div></div>';
 
     var price = p.p
       ? '<span class="dx-pcard__price">' + vnd(p.p) + "</span>"

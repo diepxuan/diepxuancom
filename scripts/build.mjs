@@ -530,10 +530,13 @@ ${related
               <a class="dx-pcard__link" href="/san-pham/${encodeURIComponent(r.key)}/">
 ${
   r.cover
-    ? `                <img class="dx-pcard__img" src="${esc(r.cover)}" alt="${esc(
+    ? `                <div class="dx-pcard__media">
+                  <img class="dx-pcard__bg" src="${esc(r.cover)}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                  <img class="dx-pcard__img" src="${esc(r.cover)}" alt="${esc(
         r.name
-      )}" width="${imgSize(r).w}" height="${imgSize(r).h}" loading="lazy" decoding="async">`
-    : `                <div class="dx-pcard__img dx-pcard__img--empty" aria-hidden="true"></div>`
+      )}" width="${imgSize(r).w}" height="${imgSize(r).h}" loading="lazy" decoding="async">
+                </div>`
+    : `                <div class="dx-pcard__media"><div class="dx-pcard__img--empty" aria-hidden="true"></div></div>`
 }
                 <div class="dx-pcard__body">
                   <span class="dx-pcard__brand">${esc(BRAND_LABEL[r.brand])}</span>

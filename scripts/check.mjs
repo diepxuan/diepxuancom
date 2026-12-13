@@ -315,6 +315,34 @@ async function main() {
   const listPage = await readFile(path.join(SITE, "san-pham", "index.html"), "utf8");
   check(/rank\.js/.test(listPage), "trang danh sách nạp rank.js");
 
+  // --- 9k. Ảnh thẻ: khung + nền mờ -------------------------------------
+  console.log("\n[9k] Ảnh thẻ có nền mờ");
+  const cssImg = await readFile(path.join(SITE, "assets", "css", "style.css"), "utf8");
+  check(/\.dx-pcard__media\s*\{/.test(cssImg), "có .dx-pcard__media");
+  check(/\.dx-pcard__bg\s*\{/.test(cssImg), "có .dx-pcard__bg");
+  check(/blur\(/.test(cssImg), "nền mờ dùng filter: blur()");
+  check(/object-fit:\s*contain/.test(cssImg), "ảnh chính dùng contain");
+  // Ảnh nền phải cover để lấp kín khung
+  const bgBlock = cssImg.match(/\.dx-pcard__bg \{[^}]*\}/);
+  check(
+    bgBlock && /object-fit:\s*cover/.test(bgBlock[0]),
+    "ảnh nền dùng object-fit: cover"
+  );
+  // Không dùng inline style (CSP)
+  check(
+    !/style="--cover/.test(cssImg),
+    "không dùng inline style cho background (giữ CSP)"
+  );
+
+  const cardPages = products.slice(0, 30);
+  for (const p of cardPages) {
+    const f = path.join(SITE, "san-pham", p.key, "index.html");
+    const h2 = await readFile(f, "utf8");
+    if (p.cover && h2.includes("dx-pcard__media")) {
+      check(h2.includes("dx-pcard__bg"), `có ảnh nền mờ: ${p.key}`);
+    }
+  }
+
   // --- 10. Không có mã chạy phía server --------------------------------
   console.log("\n[10] Không PHP");
   const php = files.filter((f) => /\.(php|phtml)$/i.test(f));

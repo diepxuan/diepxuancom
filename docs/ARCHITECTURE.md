@@ -153,7 +153,7 @@ cắt mất phần trên/dưới**. Ví dụ `dreamland-tp-12` (dọc 0,67) ch�
 
 | Chỗ | Trước | Sau |
 |---|---|---|
-| Card lưới (`.dx-pcard__img`) | `cover`, cắt ảnh | `contain` — giữ trọn ảnh, có khoảng trống |
+| Card lưới (`.dx-pcard__img`) | `cover`, cắt ảnh | `contain` + **nền mờ** lấp khoảng trống |
 | Ảnh chính (`.dx-gallery__main`) | `aspect-ratio: 1/1` + `cover` | Bỏ ép tỉ lệ, `height: auto`, `max-height: 640px`, `contain` |
 | Thumbnail (`.dx-thumb img`) | `cover` | `contain` |
 
@@ -169,6 +169,35 @@ vào `coverWidth`/`coverHeight`.
 > Không hardcode `600×600`. Đã gây lỗi: ảnh dọc 600×899 bị khai báo 600×600
 > → trình duyệt giữ chỗ sai, layout nhảy khi ảnh tải xong.
 
+### Nền mờ lấp khoảng trống
+
+`contain` giữ trọn ảnh nhưng để trống hai bên với ảnh dọc/ngang. Kỹ thuật học
+từ dreamlandvn.com (commit `7d9b385`): dùng **chính ảnh đó, phóng to + blur**
+làm nền, nên không có khoảng trống và **không tải thêm request** (trình duyệt
+dùng lại ảnh đã cache).
+
+Cấu trúc:
+
+```html
+<div class="dx-pcard__media">
+  <img class="dx-pcard__bg"  src="..." alt="" aria-hidden="true">  <!-- nền mờ -->
+  <img class="dx-pcard__img" src="..." alt="Tên sản phẩm">          <!-- ảnh chính -->
+</div>
+```
+
+| Element | CSS | Vai trò |
+|---|---|---|
+| `.dx-pcard__media` | `aspect-ratio: 1/1; overflow: hidden` | Khung vuông cố định — lưới đều hàng |
+| `.dx-pcard__bg` | `object-fit: cover; blur(16px); opacity .35; scale(1.1)` | Nền lấp kín, `scale` để blur không lộ mép trong suốt |
+| `.dx-pcard__img` | `object-fit: contain; z-index: 1` | Ảnh chính, giữ 100% |
+
+> **Khác dreamland có chủ ý:** họ dùng `::before` + `background: var(--cover)`,
+> phải set **inline style**. Repo này có CSP `style-src 'self'` nên inline style
+> bị chặn. Dùng 2 thẻ `<img>` thay thế — cùng hiệu quả, không cần hạ CSP.
+>
+> Cũng không dùng `aspect-ratio: var(--ratio)` theo tỉ lệ thật của ảnh, vì
+> phải set qua inline style và làm lưới so le (thẻ dọc cao hơn thẻ vuông).
+
 ### Chặn tái phạm
 
 `scripts/check.mjs` mục `[9f]`:
@@ -176,6 +205,8 @@ vào `coverWidth`/`coverHeight`.
 - Mọi ảnh bìa phải có `coverWidth`/`coverHeight`
 - HTML phải dùng đúng số đo (so 60 trang mẫu)
 - `.dx-pcard__img` và `.dx-gallery__main` **không được** có `object-fit: cover`
+- `[9k]`: `.dx-pcard__media` + `.dx-pcard__bg` tồn tại, nền dùng `blur()`,
+  ảnh nền dùng `cover`, ảnh chính dùng `contain`, không inline style
 
 ## 3f. Payload 3 tầng
 

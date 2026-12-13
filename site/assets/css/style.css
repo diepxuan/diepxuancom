@@ -581,15 +581,52 @@ a:focus {
  * mất phần trên/dưới của ảnh dọc. Đã đo: 4/150 ảnh dọc bị cắt (2,7%).
  * `contain` giữ nguyên toàn bộ ảnh, chấp nhận có khoảng trống hai bên.
  */
-.dx-pcard__img {
-  display: block;
-  width: 100%;
+/*
+ * Khung ảnh thẻ: vuông cố định để lưới đều hàng (Shopee/Tiki/Amazon đều vậy),
+ * ảnh dùng `contain` nên KHÔNG bị cắt, và có ảnh nền mờ lấp phần trống.
+ *
+ * Kỹ thuật học từ dreamlandvn.com (commit 7d9b385), nhưng KHÁC một điểm:
+ * dreamland dùng `::before` + `background: var(--cover)` — phải set inline
+ * style, mà diepxuan có CSP `style-src 'self'` nên bị chặn.
+ * Ở đây dùng 2 thẻ <img> (nền mờ + ảnh chính) — trình duyệt dùng lại ảnh
+ * đã cache nên KHÔNG tải thêm request, và không cần inline style.
+ */
+.dx-pcard__media {
+  position: relative;
   aspect-ratio: 1 / 1;
-  object-fit: contain;
+  overflow: hidden;
   background: var(--dx-bg-alt);
 }
 
+/* Ảnh nền: cùng ảnh, phóng to + blur để lấp 2 bên mà không lộ viền. */
+.dx-pcard__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(16px) saturate(1.15);
+  opacity: .35;
+  /* scale để blur không lộ mép trong suốt ở 4 cạnh */
+  transform: scale(1.1);
+  pointer-events: none;
+}
+
+/* Ảnh chính: giữ 100% ảnh, nằm trên nền mờ. */
+.dx-pcard__img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .dx-pcard__img--empty {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--dx-text-muted);
   background: repeating-linear-gradient(
     45deg,
     var(--dx-bg-alt),
