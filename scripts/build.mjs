@@ -116,6 +116,8 @@ function head({ title, desc, canonical, ogType = "website", extra = "" }) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
   <link rel="canonical" href="${SITE_URL}${canonical}">
+  <link rel="icon" href="/assets/img/logo-diep-xuan.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/logo-diep-xuan.svg">
   <link rel="stylesheet" href="${asset("css", "/assets/css/style.css")}">
   <meta property="og:type" content="${ogType}">
   <meta property="og:site_name" content="Điệp Xuân">
@@ -141,7 +143,8 @@ function header(active) {
   <header class="dx-header">
     <div class="dx-container dx-header__inner">
       <a class="dx-logo" href="/index.html">
-        <span class="dx-logo__mark" aria-hidden="true">ĐX</span>
+        <img class="dx-logo__img" src="/assets/img/logo-diep-xuan.svg"
+             alt="" aria-hidden="true" width="40" height="40">
         <span>Điệp Xuân</span>
       </a>
       <button class="dx-nav__toggle" type="button" aria-expanded="false" aria-controls="dx-nav">Menu</button>
@@ -230,7 +233,8 @@ function footer() {
       <div class="dx-footer__grid">
         <div class="dx-footer__brand-col">
           <div class="dx-footer__brand">
-            <span class="dx-logo__mark" aria-hidden="true">ĐX</span>
+            <img class="dx-footer__logo" src="/assets/img/logo-diep-xuan.svg"
+                 alt="" aria-hidden="true" width="32" height="32">
             <span>${esc(SITE.company?.name || "Công ty TNHH Điệp Xuân")}</span>
           </div>
           <p>GPĐKKD ${esc(tax)}</p>
