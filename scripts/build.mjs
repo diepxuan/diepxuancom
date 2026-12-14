@@ -830,6 +830,12 @@ async function main() {
   console.log("Copy assets…");
   await cp(path.join(SRC, "assets"), path.join(OUT, "assets"), { recursive: true });
 
+  // .well-known/ (security.txt, …)
+  const wellKnown = path.join(SRC, ".well-known");
+  if (existsSync(wellKnown)) {
+    await cp(wellKnown, path.join(OUT, ".well-known"), { recursive: true });
+  }
+
   // Trang tĩnh: copy + gắn hash asset vào URL (để bust cache CDN)
   for (const f of ["index.html", "gioi-thieu.html", "lien-he.html", "404.html"]) {
     const from = path.join(SRC, f);
