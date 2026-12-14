@@ -430,6 +430,35 @@ async function main() {
   }
   check(oldProvince === 0, `không địa chỉ hiện tại nào ghi Quảng Bình (${oldProvince} sai)`);
 
+  // --- 9n. security.txt + header bảo mật --------------------------------
+  console.log("\n[9n] security.txt");
+  const secTxt = path.join(SITE, ".well-known", "security.txt");
+  check(existsSync(secTxt), "có .well-known/security.txt");
+  if (existsSync(secTxt)) {
+    const t = await readFile(secTxt, "utf8");
+    check(/^Contact:/m.test(t), "security.txt có Contact");
+    check(/^Expires:/m.test(t), "security.txt có Expires");
+    check(/^Canonical:/m.test(t), "security.txt có Canonical");
+  }
+
+  // HSTS không nằm trong nginx (do Cloudflare) — ghi nhận trong tài liệu
+  const headersConf = existsSync("/etc/nginx/snippets/magento-headers.conf")
+    ? await readFile("/etc/nginx/snippets/magento-headers.conf", "utf8")
+    : "";
+  if (headersConf) {
+    for (const h of [
+      "Content-Security-Policy",
+      "X-Content-Type-Options",
+      "X-Frame-Options",
+      "Referrer-Policy",
+      "Permissions-Policy",
+      "Cross-Origin-Opener-Policy",
+      "Cross-Origin-Resource-Policy",
+    ]) {
+      check(headersConf.includes(h), `header ${h}`);
+    }
+  }
+
   // --- 10. Không có mã chạy phía server --------------------------------
   console.log("\n[10] Không PHP");
   const php = files.filter((f) => /\.(php|phtml)$/i.test(f));
