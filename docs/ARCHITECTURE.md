@@ -264,6 +264,33 @@ Khi người dùng chọn sắp xếp, **bỏ xếp hạng** và tôn trọng l�
 | `:focus-visible` | `style.css` | Chỉ hiện vòng focus khi điều hướng bàn phím, không hiện khi bấm chuột |
 | `prefers-reduced-motion` | `style.css` | Tắt animation/transition khi OS yêu cầu |
 
+## 3i. Logo và favicon
+
+**Logo chính thức của Điệp Xuân**: `src/assets/img/logo-diep-xuan.svg`
+
+| Thuộc tính | Giá trị |
+|---|---|
+| Nguồn | Copy từ `diepxuan/dreamland` và `everon.site` (cùng một file, `md5` giống nhau) |
+| Kích thước | 2.905 bytes, SVG vector |
+| viewBox | `0 0 1989 1989` (vuông) |
+| Hình vẽ | Chiếm 97% × 100% khung — không có khoảng trắng thừa |
+| Màu | Nâu đỏ `#A83C12` |
+| Bảo mật | 0 `<script>`, 0 event handler, 0 `foreignObject` |
+
+Dùng ở 3 chỗ:
+
+| Vị trí | Class | Kích thước |
+|---|---|---|
+| Header | `.dx-logo__img` | 40×40 |
+| Footer | `.dx-footer__logo` | 32×32 |
+| Favicon | `<link rel="icon">` + `apple-touch-icon` | — |
+
+**Trước đây dùng monogram chữ "ĐX"** (class `.dx-logo__mark`, nền xanh, chữ trắng). Đã thay hoàn toàn bằng logo thật.
+
+> Repo **chưa từng có** favicon.ico hay logo nào — không phải bị xoá. Kiểm tra lịch sử git: 0 file khớp `favicon|logo|*.ico|*.svg` trong mọi commit.
+
+`/favicon.ico` vẫn trả 404 — không sao, vì đã có `<link rel="icon">` trỏ SVG. Trình duyệt hiện đại dùng link, không tự đoán `/favicon.ico`.
+
 ## 4. Bộ lọc sản phẩm (client-side)
 
 Trang `/san-pham/` tải `/data/products.json` (228 KB, 953 SP) rồi lọc bằng JS:

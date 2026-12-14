@@ -459,6 +459,42 @@ async function main() {
     }
   }
 
+  // --- 9o. Logo và favicon ---------------------------------------------
+  console.log("\n[9o] Logo + favicon");
+  const logoPath = path.join(SITE, "assets", "img", "logo-diep-xuan.svg");
+  check(existsSync(logoPath), "có logo-diep-xuan.svg");
+
+  if (existsSync(logoPath)) {
+    const svg = await readFile(logoPath, "utf8");
+    check(svg.includes("<svg"), "logo là SVG hợp lệ");
+    // Bảo mật: SVG không được chứa script/event handler
+    check(!/<script/i.test(svg), "logo không chứa <script>");
+    check(!/\son\w+=/i.test(svg), "logo không chứa event handler");
+    check(!/javascript:/i.test(svg), "logo không chứa javascript:");
+    check(!/<foreignObject/i.test(svg), "logo không chứa foreignObject");
+  }
+
+  // Mọi trang phải có link favicon
+  let noFavicon = 0;
+  for (const f of html) {
+    const h2 = await readFile(f, "utf8");
+    if (!/rel="icon"/.test(h2)) noFavicon++;
+  }
+  check(noFavicon === 0, `mọi trang có favicon (${noFavicon} thiếu)`);
+
+  // Không còn monogram chữ ĐX
+  let mono = 0;
+  for (const f of html) {
+    const h2 = await readFile(f, "utf8");
+    if (h2.includes("dx-logo__mark")) mono++;
+  }
+  check(mono === 0, `không còn monogram .dx-logo__mark (${mono} trang)`);
+
+  // Header và footer đều dùng logo
+  const homeHtml = await readFile(path.join(SITE, "index.html"), "utf8");
+  check(homeHtml.includes('class="dx-logo__img"'), "header dùng logo");
+  check(homeHtml.includes('class="dx-footer__logo"'), "footer dùng logo");
+
   // --- 10. Không có mã chạy phía server --------------------------------
   console.log("\n[10] Không PHP");
   const php = files.filter((f) => /\.(php|phtml)$/i.test(f));

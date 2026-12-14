@@ -83,7 +83,8 @@ Những nội dung sau **không có nguồn** và không được đưa lên sit
 | Hạng mục | Trạng thái |
 |---|---|
 | Ảnh OG (Open Graph) | Chưa có — đã khai báo `og:image` nhưng chưa tạo file |
-| Logo SVG | Chưa có — dùng monogram chữ "ĐX" |
+| ~~Logo SVG~~ | **Đã có** 2026-12-14 — `assets/img/logo-diep-xuan.svg` (lấy từ 2 site con) |
+| ~~Favicon~~ | **Đã có** 2026-12-14 — dùng cùng logo SVG |
 | ~~Trang chính sách~~ | **Đã có 8 trang** (2026-12-12), xem `scripts/policies.mjs` |
 | Form liên hệ | Chưa có, cố ý — không có backend; dùng Zalo/hotline |
 | Số liệu traffic | Chưa có analytics |

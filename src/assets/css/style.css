@@ -121,16 +121,23 @@ a:focus {
   text-decoration: none;
 }
 
-.dx-logo__mark {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--dx-primary);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
+/*
+ * Logo chính thức của Điệp Xuân (assets/img/logo-diep-xuan.svg).
+ * Logo gốc màu nâu đỏ #A83C12 trên nền trong suốt. Đặt trong chip trắng
+ * bo tròn để tương phản tốt trên header sáng và cả khi header đổi màu.
+ */
+/*
+ * Logo chính thức Điệp Xuân — biểu tượng nghiêng (không phải monogram).
+ * Logo gốc vuông 1989×1989, hình chiếm 97% khung, màu nâu đỏ #A83C12.
+ * Ở 34px logo trông quá nhỏ so với chữ 20px -> dùng 40px.
+ * Không đặt nền trắng: logo đã có nền trong suốt, chip trắng làm nặng header.
+ */
+.dx-logo__img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 /* --- Navigation --------------------------------------------------------- */
@@ -1082,6 +1089,15 @@ a:focus {
     grid-template-columns: 2fr 1fr;
     gap: 48px;
   }
+}
+
+/* Logo footer nhỏ hơn header (32px thay 40px) */
+.dx-footer__logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .dx-footer__brand {
