@@ -1,0 +1,7 @@
+# Kênh báo cáo lỗ hổng bảo mật
+# Xem docs/SECURITY.md trong repo
+Contact: mailto:hotro@diepxuan.com
+Contact: https://zalo.me/0363089565
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: vi, en
+Canonical: https://www.diepxuan.com/.well-known/security.txt

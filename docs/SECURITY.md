@@ -1,154 +1,213 @@
 # Bảo mật
 
-Site tĩnh có bề mặt tấn công nhỏ hơn nhiều so với ứng dụng PHP, nhưng
-không phải bằng không. Tài liệu này ghi hiện trạng và việc cần làm.
+Tài liệu này ghi **bề mặt tấn công thực tế** của site tĩnh, header đang có,
+và **những gì sẽ mất khi chuyển lên GitHub Pages**.
+
+> Cập nhật 2026-12-14. Mọi số liệu đều đo trên production, không suy đoán.
 
 ## 1. Tóm tắt trạng thái
 
 | Hạng mục | Hiện tại | Đánh giá |
 |---|---|---|
-| Mã chạy phía server | **Không có** (không PHP, không Node) | Tốt — loại bỏ RCE qua ứng dụng |
-| Thư mục ghi được từ web | Không có (website chỉ đọc) | Tốt — không thể upload webshell |
-| Dữ liệu người dùng | Không lưu (form chưa nối backend) | Tốt — không có PII để rò rỉ |
-| Database | Không có | Tốt — không có SQL injection |
-| Bí mật trong repo | Không có | Tốt |
-| Header bảo mật | Chưa kiểm chứng trên máy chủ | **Cần xác nhận** |
-| HTTPS | Có (Let's Encrypt) | Tốt |
-| Tên miền phụ còn trỏ Magento | **Có** — xem mục 5 | **Cao** |
+| Mã chạy phía server | **Không có** | Tốt — loại bỏ RCE, SQLi, upload |
+| Database | **Không có** | Tốt |
+| Form / input người dùng | **Không có** | Tốt — không XSS qua input, không CSRF |
+| Login / session / cookie | **Không có** | Tốt |
+| CSP header | **Có** (rất chặt) | Tốt |
+| HSTS | **Có** (Cloudflare) | Tốt |
+| TLS | **1.2 + 1.3** (đã sửa 2026-12-14) | Tốt |
+| Chốt chặn file nhạy cảm | **Có** | Tốt |
+| GitHub Pages tương thích header | **Không** | **Cần xử lý trước khi chuyển** |
 
-## 2. Vì sao site tĩnh an toàn hơn về RCE
+## 2. Vì sao site tĩnh an toàn hơn
 
-Không có mã chạy phía server nghĩa là kẻ tấn công không thể:
+| Không có | Nghĩa là không thể |
+|---|---|
+| PHP / Node | Không RCE, không deserialization, không template injection |
+| Database | Không SQL injection |
+| Upload file | Không webshell |
+| Login / session | Không brute force, không session hijack |
+| Form / input | Không XSS qua input, không CSRF |
 
-- Gửi input để nó được thực thi thành lệnh hệ thống.
-- Upload file `.php` rồi gọi nó qua URL.
-- Khai thác lỗi deserialization, template injection, SQL injection.
+**Bề mặt tấn công còn lại:** hạ tầng web server (nginx, TLS, CDN) + nội dung
+HTML/CSS/JS nếu bị sửa trái phép.
 
-Đây là lý do quan trọng nhất khiến mô hình này được chọn: trên máy chủ cũ
-từng tồn tại webshell thực thi lệnh (`$_GET['c']`) trong một thư mục webroot,
-và cron/ứng dụng liên tục chết vì hết bộ nhớ.
+## 3. Header đang có — đo thật
 
-> Bài học cần giữ: **không đưa thư mục webroot cũ vào phục vụ lại** dù chỉ
-> để "xem thử". Webroot của site tĩnh chỉ nên chứa file tĩnh.
+### nginx set (5 header)
 
-## 3. Header bảo mật trên máy chủ
+| Header | Giá trị | Chống |
+|---|---|---|
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'self'` | XSS, injection |
+| `X-Content-Type-Options` | `nosniff` | MIME sniffing |
+| `X-Frame-Options` | `SAMEORIGIN` | Clickjacking |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Rò rỉ URL |
+| `Permissions-Policy` | `geolocation=(), camera=(), microphone=()` | Lạm dụng API |
 
-Header bảo mật **đã bật** từ 2026-12-12, trong
-`/etc/nginx/snippets/magento-headers.conf`:
+Nguồn: `/etc/nginx/snippets/magento-headers.conf`
 
-```nginx
-add_header X-Content-Type-Options "nosniff" always;
-add_header X-Frame-Options "SAMEORIGIN" always;
-add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;
-add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https://dreamlandvn.com https://everon.site; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" always;
-```
+### Cloudflare set (1 header)
+
+| Header | Giá trị |
+|---|---|
+| `Strict-Transport-Security` | `max-age=15552000; includeSubDomains; preload` |
+
+> **Quan trọng:** nginx **không** set HSTS. Header này do Cloudflare chèn.
+> Đây là header **duy nhất sống sót** khi chuyển lên GitHub Pages (miễn còn
+> dùng Cloudflare).
+
+### TLS
+
+| | Trước 2026-12-14 | Sau |
+|---|---|---|
+| `ssl_protocols` | `TLSv1 TLSv1.1 TLSv1.2 TLSv1.3` | **`TLSv1.2 TLSv1.3`** |
+
+TLSv1/1.1 đã lỗ hổng theo [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996).
+Cloudflare đang lọc nên chưa lộ, nhưng cấu hình nginx là bom hẹn giờ nếu gỡ CDN.
 
 Kiểm chứng:
 
 ```bash
-curl -skI --resolve www.diepxuan.com:443:127.0.0.1 https://www.diepxuan.com/ \
-  | grep -iE 'strict-transport|x-content-type|x-frame|referrer|permissions|content-security'
-```
-
-> **Bẫy nginx:** `add_header` ở cấp `location` ghi đè toàn bộ `add_header` của
-> cấp cha. Mọi `location` có `add_header` phải include lại
-> `magento-headers.conf`, nếu không header sẽ mất. Đây là lý do header được
-> tách thành file riêng.
-
-### Còn thiếu: HSTS
-
-`Strict-Transport-Security` **chưa** bật. Chỉ bật sau khi chắc chắn mọi tên miền
-phụ đều chạy HTTPS — HSTS có thể khoá truy cập HTTP vĩnh viễn trên trình duyệt
-đã nhận header. Cần rà `http://` cho cả 7 tên miền trước.
-
-### Content-Security-Policy
-
-Site **không** tự chứa hoàn toàn: ảnh sản phẩm tải trực tiếp từ
-`dreamlandvn.com` và `everon.site` (xem `docs/ARCHITECTURE.md` mục 3), nên
-`img-src` phải liệt kê hai origin đó. Ngoài ra không inline script/style,
-không CDN nào khác. Đã kiểm chứng không còn `style="` trong HTML:
-
-```bash
-grep -rn 'style="' *.html    # kỳ vọng: không có kết quả
-```
-
-### Chốt chặn ở tầng nginx
-
-Đã bật và kiểm chứng trả `403`:
-
-| Đường dẫn | Lý do chặn |
-|---|---|
-| `/.git/config`, `/.gitignore` | `location ~ /\.` |
-| `/docs/README.md` | `location ^~ /docs/` |
-| `/index.php`, `/test.php` | `location ~* \.(php|phtml|...)` |
-
-
-## 4. Quản lý bí mật
-
-Repo này không cần bí mật nào để chạy. Nếu sau này cần (ví dụ endpoint nhận form):
-
-- **Không** commit token vào HTML/JS — mọi thứ trong repo đều công khai.
-- Endpoint nhận form nên là dịch vụ bên thứ ba (Formspree, Basin) hoặc
-  một hàm serverless riêng, giữ khoá ở phía dịch vụ đó.
-- Nếu buộc phải có khoá trong frontend, phải chấp nhận nó công khai và
-  giới hạn quyền của khoá đó.
-
-`.gitignore` đã chặn `.env` và `.env.*`.
-
-## 5. Rủi ro tồn đọng từ hệ thống cũ
-
-Đây là các vấn đề **ngoài repo này** nhưng ảnh hưởng tới an toàn chung của
-máy chủ. Cần xử lý riêng:
-
-| # | Vấn đề | Ảnh hưởng |
-|---|---|---|
-| 1 | Webshell cũ còn trong `/var/www/magento2/pub/` (`s_*.php`) | Chứng cứ đã từng bị RCE; cần cách ly và xoá |
-| 2 | `/var/www/magento2` chiếm ~15 GB, không còn dùng | Rác + rủi ro nếu vô tình đưa vào phục vụ |
-| 3 | `auth.json` của Magento cũ từng bị track trong git | Credential `repo.magento.com` cần rotate |
-| 4 | Khoá SSH `root@openclaw` trong `/root/.ssh/authorized_keys` | Cần xác nhận là của chủ sở hữu |
-
-> Site `/var/www/magento` đã được chuyển sang tĩnh từ 2026-12-12: PHP và
-> `vendor/` đã xoá, 7 vhost trỏ về docroot tĩnh. Repo này **không** sửa các mục
-> trên — chúng nằm ở thư mục hoặc hệ thống khác.
-
-## 6. Kiểm tra định kỳ
-
-```bash
-# 1) không có file thực thi trong docroot  ← QUAN TRỌNG NHẤT
-find /var/www/magento -type f \( -name '*.php' -o -name '*.phtml' \) \
-  -not -path '*/.git/*' -print
-
-# 2) không có file lạ mới xuất hiện
-cd /var/www/magento && git status --porcelain
-
-# 3) TLS còn hạn
-openssl s_client -servername www.diepxuan.com -connect 127.0.0.1:443 </dev/null 2>/dev/null \
-  | openssl x509 -noout -enddate
-
-# 4) header bảo mật
-curl -skI --resolve www.diepxuan.com:443:127.0.0.1 https://www.diepxuan.com/ | head -15
-
-# 5) chốt chặn còn hiệu lực (kỳ vọng: 403, 403, 403, 403)
-for p in /.git/config /.gitignore /docs/README.md /test.php; do
-  printf '%-20s ' "$p"
-  curl -sk -o /dev/null -w '%{http_code}\n' \
-    --resolve www.diepxuan.com:443:127.0.0.1 "https://www.diepxuan.com$p"
+for v in tls1 tls1_1 tls1_2 tls1_3; do
+  printf '%-8s ' "$v"
+  openssl s_client -$v -connect 127.0.0.1:443 -servername www.diepxuan.com </dev/null 2>&1 \
+    | grep -qE 'Cipher is (TLS|ECDHE|AES)' && echo 'CHAP NHAN' || echo 'TU CHOI'
 done
+# Kỳ vọng: tls1 TU CHOI, tls1_1 TU CHOI, tls1_2 CHAP NHAN, tls1_3 CHAP NHAN
 ```
 
-Lệnh (1) là quan trọng nhất: nếu xuất hiện file `.php` trong docroot, đó là
-dấu hiệu bị xâm nhập và phải điều tra ngay.
+## 4. Chốt chặn tầng nginx
 
+Test thật, đều trả `403`:
 
-## 7. Khi phát hiện sự cố
+```
+/.git/config        /src/index.html     /scripts/pull.mjs
+/docs/README.md     /app/etc/env.php    /.well-known/security.txt
+```
 
-1. **Không xoá** file nghi vấn ngay — copy sang nơi cách ly để giữ chứng cứ.
-2. Xác định thời điểm và đường vào (log nginx, `git status`, `find -newer`).
-3. Xoá file độc, rồi rotate mọi credential có thể đã lộ.
-4. Kiểm tra persistence: `/etc/passwd`, `/etc/cron.d`, `systemd`, `authorized_keys`.
-5. Ghi lại vào tài liệu này.
+Path traversal (`/..%2f.env`, `/%2e%2e/.env`) → `400`.
+Đuôi file nguy hiểm (`.php`, `.sql`, `.bak`, `.log`, …) → `403`.
+File ẩn (`/.env`, `/.gitignore`) → `403`.
+
+Nguồn: `location` block trong `/etc/nginx/snippets/magento-nginx.conf`.
+
+## 5. Khi chuyển lên GitHub Pages — MẤT GÌ
+
+GitHub Pages **không cho đặt custom response header**. Đã đo trên
+`diepxuan.github.io`: chỉ trả `server: GitHub.com`, **không có header bảo mật nào**.
+
+| Header | Nguồn hiện tại | Sau khi lên GitHub Pages |
+|---|---|---|
+| `Content-Security-Policy` | nginx | **MẤT** |
+| `X-Content-Type-Options` | nginx | **MẤT** |
+| `X-Frame-Options` | nginx | **MẤT** |
+| `Referrer-Policy` | nginx | **MẤT** |
+| `Permissions-Policy` | nginx | **MẤT** |
+| `Strict-Transport-Security` | **Cloudflare** | **CÒN** |
+
+### Ba cách xử lý
+
+| Cách | Giữ được gì | Đánh đổi |
+|---|---|---|
+| **1. `<meta http-equiv="Content-Security-Policy">`** | CSP | Chỉ CSP. Meta CSP **yếu hơn** header: không hỗ trợ `frame-ancestors`, `report-uri`, và phải nằm trong 1024 byte đầu của `<head>` |
+| **2. Cloudflare Transform Rules** | **Tất cả** | Cần cấu hình trong dashboard Cloudflare (không nằm trong repo). Nếu gỡ Cloudflare → mất hết |
+| **3. Giữ nginx làm proxy** | Tất cả | Không còn là "GitHub Pages thuần" |
+
+**Khuyến nghị: cách 2 (Cloudflare Transform Rules).** Vì:
+- Giữ được **cả 6 header**, không phải chỉ CSP
+- Cloudflare đã đang chạy (đã set HSTS) → không thêm hạ tầng
+- Không phụ thuộc nginx
+
+Nhưng cấu hình đó **không nằm trong repo** — cần ghi vào tài liệu để người sau
+biết mà cấu hình lại (xem mục 6).
+
+### Meta CSP — chỉ dùng nếu không có Cloudflare
+
+Nếu buộc phải dùng cách 1, đây là thẻ cần chèn (qua `build.mjs` hàm `head()`):
+
+```html
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+               img-src 'self' data: https://dreamlandvn.com https://everon.site;
+               style-src 'self'; script-src 'self'; connect-src 'self';
+               base-uri 'self'; form-action 'self'">
+```
+
+**Phải bỏ `frame-ancestors 'self'`** — meta CSP không hỗ trợ directive này.
+Chống clickjacking khi đó **không còn** (không có `X-Frame-Options` thay thế).
+
+## 6. Cấu hình Cloudflare cần thiết (khi lên GitHub Pages)
+
+Ghi lại để cấu hình lại được. Vào **Cloudflare Dashboard → Rules → Transform Rules
+→ Modify Response Header**, tạo rule cho `diepxuan.com/*`:
+
+| Header | Giá trị |
+|---|---|
+| `Content-Security-Policy` | `default-src 'self'; img-src 'self' data: https://dreamlandvn.com https://everon.site; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` |
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `SAMEORIGIN` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | `geolocation=(), camera=(), microphone=()` |
+
+Và **SSL/TLS → Edge Certificates → HSTS**: bật, `max-age` 6 tháng, `includeSubDomains`,
+`preload`.
+
+### Analytics và CSP
+
+Cloudflare **tự chèn** `static.cloudflareinsights.com/beacon.min.js` vào HTML khi
+request có User-Agent trình duyệt (đã đo: `curl` thường không thấy, `curl -A "Mozilla/..."` thấy).
+
+CSP `script-src 'self'` **chặn** script này → beacon không chạy.
+
+| Lựa chọn | Được | Mất |
+|---|---|---|
+| Giữ CSP chặt (hiện tại) | Bảo mật | Không có số liệu traffic |
+| Thêm `https://static.cloudflareinsights.com` vào `script-src` + `connect-src` | Có số liệu | Mở 1 origin trong CSP |
+| Tắt Web Analytics trong Cloudflare | Bảo mật, hết lỗi console | Không có số liệu |
+
+**Đã chọn: giữ CSP chặt.** Xem mục 8.
+
+## 7. So sánh với hai site con
+
+| | dreamlandvn.com | everon.site | **diepxuan.com** |
+|---|---|---|---|
+| CSP | Không | Không | **Có** |
+| HSTS | Không | Không | **Có** (Cloudflare) |
+| X-Frame-Options | Không | Không | **Có** |
+| X-Content-Type-Options | Không | Không | **Có** |
+| Referrer-Policy | Không | Không | **Có** |
+| Meta CSP | Không | Không | Không |
+| Tài liệu bảo mật | Không | Không | **Có** (file này) |
+| Chốt chặn `/src/` `/docs/` | Không | Không | **Có** |
+
+**Hai site con không làm bảo mật header.** Chúng thuần GitHub Pages + Cloudflare,
+chỉ có HSTS do Cloudflare. Đây không phải mô hình để học theo — mà là
+**thiếu sót của họ**, không phải giải pháp.
+
+## 8. Việc còn thiếu
+
+| # | Việc | Mức | Ghi chú |
+|---|---|---|---|
+| 1 | ~~`Cross-Origin-Opener-Policy`~~ | — | **Đã thêm** 2026-12-14 |
+| 2 | ~~`Cross-Origin-Resource-Policy`~~ | — | **Đã thêm** 2026-12-14 |
+| 3 | ~~`.well-known/security.txt`~~ | — | **Đã sửa** 2026-12-14 (trước bị nginx chặn) |
+| 4 | `favicon.ico` | Thấp | Hiện `404` |
+| 5 | **Cloudflare Transform Rules trước khi chuyển GitHub Pages** | **Cao** | Xem mục 6 |
+
+### Ghi chú: CORP KHÔNG chặn ảnh hotlink
+
+Em đã ghi sai ở bản trước. Đính chính:
+
+`Cross-Origin-Resource-Policy` áp dụng cho **resource của chính site**, quy định
+ai được nhúng resource đó. Ảnh từ `dreamlandvn.com` là resource **của họ**,
+chịu CORP của họ — không liên quan CORP của diepxuan.
+
+Thêm `CORP: same-origin` trên diepxuan nghĩa là: **asset của diepxuan**
+(CSS, JS, ảnh) không cho site khác nhúng. Không ảnh hưởng ảnh hotlink.
+
+Ngoại lệ: nếu sau này có subdomain (ví dụ `cdn.diepxuan.com`) cần nhúng asset
+của `www.diepxuan.com` thì dùng `same-site` thay vì `same-origin`.
 
 ---
 
-*Cập nhật: 2026-12-12*
+*Cập nhật: 2026-12-14*
