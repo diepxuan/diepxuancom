@@ -222,6 +222,114 @@ console.log("\n[Chi tiết SP: gallery + biến thể]");
   await ctx.close();
 }
 
+/* --- 5b. SPA router ---------------------------------------------------- */
+
+console.log("\n[SPA router]");
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  const spaErrors = [];
+  page.on("pageerror", (e) => spaErrors.push(e.message.slice(0, 120)));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !/cloudflareinsights|beacon\.min\.js/i.test(m.text()))
+      spaErrors.push(m.text().slice(0, 120));
+  });
+
+  await page.goto(BASE + "/", { waitUntil: "networkidle", timeout: 30000 });
+
+  // Đặt marker — nếu trang reload thì marker mất
+  await page.evaluate(() => { window.__spaMarker = "KEEP"; });
+
+  // Điều hướng bằng click link thật trong nav
+  await page.click('a.dx-nav__link[href="/san-pham/"]');
+  await page.waitForFunction(() => location.pathname === "/san-pham/", null, { timeout: 15000 });
+  const marker = await page.evaluate(() => window.__spaMarker);
+  check(marker === "KEEP", `chuyển trang không reload (marker=${marker})`);
+
+  const hasRouter = await page.evaluate(() => !!window.__DXRouter);
+  check(hasRouter, "router khởi động");
+
+  // Nội dung trang mới được render (products.js re-init sau khi hoán đổi <main>)
+  await page.waitForSelector("[data-product-grid] .dx-pcard", { timeout: 15000 });
+  const cards = await page.locator("[data-product-grid] .dx-pcard").count();
+  check(cards > 0, `products.js chạy lại sau điều hướng (${cards} thẻ)`);
+
+  // Tiêu đề + nav active + đúng 1 <h1>
+  const title = await page.title();
+  check(title.startsWith("Sản phẩm"), `title cập nhật ("${title.slice(0, 30)}")`);
+
+  const navCur = await page
+    .locator('.dx-nav__link[aria-current="page"]')
+    .getAttribute("href");
+  check(navCur === "/san-pham/", `aria-current đúng (${navCur})`);
+
+  const h1s = await page.locator("h1").count();
+  check(h1s === 1, `đúng 1 <h1> sau điều hướng (${h1s})`);
+
+  // Quay lại trang chủ: featured.js phải render lại
+  await page.evaluate(() => window.__DXRouter.navigate(location.origin + "/"));
+  await page.waitForFunction(() => location.pathname === "/", null, { timeout: 15000 });
+  await page.waitForSelector("[data-featured-grid] .dx-pcard", { timeout: 15000 });
+  const featured = await page.locator("[data-featured-grid] .dx-pcard").count();
+  check(featured > 0, `featured.js chạy lại khi về trang chủ (${featured})`);
+
+  // BUG 2 (dreamland): JSON-LD không tích luỹ — 6 lần điều hướng
+  for (let i = 0; i < 6; i++) {
+    await page.evaluate(() => window.__DXRouter.navigate(location.origin + "/san-pham/"));
+    await page.waitForFunction(() => location.pathname === "/san-pham/", null, { timeout: 15000 });
+    await page.evaluate(() =>
+      window.__DXRouter.navigate(location.origin + "/chinh-sach-doi-tra.html")
+    );
+    await page.waitForFunction(() => location.pathname === "/chinh-sach-doi-tra.html", null, { timeout: 15000 });
+  }
+  const ld = await page.locator('script[type="application/ld+json"]').count();
+  check(ld <= 1, `JSON-LD không tích luỹ sau 6 lần điều hướng (${ld} thẻ)`);
+
+  // BUG 1 (dreamland): listener menu mobile không rò rỉ
+  await page.setViewportSize({ width: 400, height: 800 });
+  await page.goto(BASE + "/", { waitUntil: "networkidle", timeout: 30000 });
+  for (let i = 0; i < 5; i++) {
+    await page.evaluate(() => window.__DXRouter.navigate(location.origin + "/gioi-thieu.html"));
+    await page.waitForFunction(() => location.pathname === "/gioi-thieu.html", null, { timeout: 15000 });
+    await page.evaluate(() => window.__DXRouter.navigate(location.origin + "/"));
+    await page.waitForFunction(() => location.pathname === "/", null, { timeout: 15000 });
+  }
+  await page.click(".dx-nav__toggle");
+  const navOpen = await page.locator(".dx-nav__list").getAttribute("data-open");
+  check(navOpen === "true", `menu mobile mở được sau 5 lần điều hướng (data-open=${navOpen})`);
+  await page.click(".dx-nav__toggle");
+
+  // BUG 5 (dreamland): menu mobile đang mở phải đóng khi chuyển trang
+  await page.click(".dx-nav__toggle");
+  const openBefore = await page.locator(".dx-nav__list").getAttribute("data-open");
+  await page.click('.dx-nav__link[href="/san-pham/"]');
+  await page.waitForFunction(() => location.pathname === "/san-pham/", null, { timeout: 15000 });
+  const closedAfter = await page.locator(".dx-nav__list").getAttribute("data-open");
+  const expAfter = await page.locator(".dx-nav__toggle").getAttribute("aria-expanded");
+  check(
+    openBefore === "true" && closedAfter === "false" && expAfter === "false",
+    `menu mobile đóng sau khi chuyển trang (${openBefore}→${closedAfter})`
+  );
+
+  // BUG 4 (dreamland): hero không dính lại
+  await page.evaluate(() => window.__DXRouter.navigate(location.origin + "/"));
+  await page.waitForFunction(() => location.pathname === "/", null, { timeout: 15000 });
+  const heroOnHome = await page.locator(".dx-hero").count();
+  await page.evaluate(() => window.__DXRouter.navigate(location.origin + "/san-pham/"));
+  await page.waitForFunction(() => location.pathname === "/san-pham/", null, { timeout: 15000 });
+  const heroOnList = await page.locator(".dx-hero").count();
+  check(heroOnHome === 1 && heroOnList === 0, `hero không dính sang trang khác (${heroOnHome}→${heroOnList})`);
+
+  // Back/Forward
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => location.pathname === "/", null, { timeout: 15000 });
+  const afterBack = await page.evaluate(() => location.pathname);
+  check(afterBack === "/", `Back đưa về trang chủ (${afterBack})`);
+
+  check(spaErrors.length === 0, `SPA không lỗi JS (${spaErrors.length}${spaErrors.length ? ": " + spaErrors[0] : ""})`);
+  await ctx.close();
+}
+
 /* --- 6. Không lỗi JS --------------------------------------------------- */
 
 console.log("\n[Lỗi JS]");

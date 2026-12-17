@@ -1,16 +1,15 @@
 /* ==========================================================================
    diepxuan.com — sản phẩm nổi bật ở trang chủ
-   Lấy 8 sản phẩm từ /data/products.json, ưu tiên có ảnh và có giá.
+   Lấy 8 sản phẩm từ /data/catalog.json, xen kẽ 2 nhãn hàng.
+   Đăng ký DXPage để router gọi lại khi chuyển về trang chủ.
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  var grid = document.querySelector("[data-featured-grid]");
-  if (!grid) return;
-
   var LIMIT = 8;
   var BRAND_LABEL = { dreamland: "DreamLand", everon: "Everon" };
+  var dataPromise = null;
 
   function vnd(n) {
     if (typeof n !== "number" || n <= 0) return "Liên hệ";
@@ -71,25 +70,42 @@
     return out;
   }
 
-  fetch("/data/catalog.json")
-    .then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    })
-    .then(function (data) {
-      var products = data.products || [];
-      // Rải đều trong danh sách để sản phẩm nổi bật không trùng nhau
-      var step = Math.max(1, Math.floor(products.length / 400));
-      var sample = products.filter(function (_, i) {
-        return i % step === 0;
+  function loadFeatured() {
+    var grid = document.querySelector("[data-featured-grid]");
+    if (!grid) return; /* không phải trang chủ */
+
+    if (!dataPromise) {
+      dataPromise = fetch("/data/catalog.json").then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
       });
-      var chosen = pick(sample);
-      if (!chosen.length) chosen = products.slice(0, LIMIT);
-      grid.innerHTML = chosen.map(card).join("");
-    })
-    .catch(function () {
-      grid.innerHTML =
-        '<div class="dx-alert">Không tải được sản phẩm. ' +
-        '<a href="/san-pham/">Xem danh mục</a>.</div>';
-    });
+    }
+
+    dataPromise
+      .then(function (data) {
+        var products = data.products || [];
+        // Rải đều trong danh sách để sản phẩm nổi bật không trùng nhau
+        var step = Math.max(1, Math.floor(products.length / 400));
+        var sample = products.filter(function (_, i) {
+          return i % step === 0;
+        });
+        var chosen = pick(sample);
+        if (!chosen.length) chosen = products.slice(0, LIMIT);
+        grid.innerHTML = chosen.map(card).join("");
+      })
+      .catch(function () {
+        dataPromise = null; /* lần sau vào lại sẽ thử fetch lại */
+        grid.innerHTML =
+          '<div class="dx-alert">Không tải được sản phẩm. ' +
+          '<a href="/san-pham/">Xem danh mục</a>.</div>';
+      });
+  }
+
+  if (window.DXPage) window.DXPage.register("featured", loadFeatured);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadFeatured);
+  } else {
+    loadFeatured();
+  }
 })();

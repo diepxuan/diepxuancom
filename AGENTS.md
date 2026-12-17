@@ -106,8 +106,8 @@ Muốn đổi nội dung: sửa `src/`, rồi chạy `node scripts/build.mjs`.
 ## 6. Kiểm chứng bắt buộc
 
 ```bash
-node scripts/check.mjs         # 27.000+ assertion — kiểm tĩnh, gate bắt buộc
-node scripts/browser-check.mjs # 18 assertion trên Chromium thật
+node scripts/check.mjs         # 29.000+ assertion — kiểm tĩnh, gate bắt buộc
+node scripts/browser-check.mjs # 32 assertion trên Chromium thật
 ```
 
 `check.mjs` **không bắt được** lỗi chỉ xuất hiện khi JS chạy (menu mobile,
@@ -123,7 +123,7 @@ Script kiểm: HTML parse, CSP (không inline), đúng 1 `<h1>`, JSON-LD hợp l
 link nội bộ không gãy, sitemap khớp số trang, ảnh đúng origin, giá hợp lệ,
 key không trùng, không file PHP.
 
-Kỳ vọng: `✓ 18203 kiểm tra PASS / 0 FAIL`.
+Kỳ vọng: `✓ 29297 kiểm tra PASS / 0 FAIL`.
 
 Với mọi thay đổi giao diện, phải **chạy thử và mở trên trình duyệt**:
 

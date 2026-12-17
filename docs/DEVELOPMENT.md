@@ -216,6 +216,7 @@ node scripts/browser-check.mjs --local    # kiểm http://127.0.0.1:8000
 | Menu mobile | Bấm mở → `display: flex`, `aria-expanded=true`; bấm lại → đóng |
 | Bộ lọc | Mặc định 953 SP, lọc DreamLand = 516, tìm "topper" có kết quả, sắp xếp giá tăng dần |
 | Chi tiết SP | Bấm thumbnail đổi ảnh, chọn biến thể đổi giá, có nút Zalo |
+| SPA router | Chuyển trang không reload (marker), products/detail/featured re-init, JSON-LD không tích luỹ, menu mobile không rò rỉ listener, hero không dính, Back/Forward |
 | Lỗi JS | Không `pageerror`/`console.error` thật (bỏ qua Cloudflare beacon) |
 
 ### Bẫy đã gặp khi viết test

@@ -7,19 +7,18 @@
 (function () {
   "use strict";
 
-  var grid = document.querySelector("[data-product-grid]");
-  if (!grid) return;
-
-  var countEl = document.querySelector("[data-result-count]");
-  var emptyEl = document.querySelector("[data-empty]");
-  var searchEl = document.querySelector("[data-search]");
-
+  /* Toàn bộ state nằm trong closure, khởi tạo lại mỗi lần vào trang /san-pham/
+     (SPA router gọi lại init). Các phần tử DOM tra lại trong init — không
+     cache ở cấp module, vì <main> bị hoán đổi khi chuyển trang. */
   var state = { brand: "", cat: "", q: "", sort: "", all: [], shown: 0 };
   var PAGE = 48;
-
-  // Quan sát "sentinel" để tải bất tận (thay vì chỉ bấm nút)
   var sentinel = null;
   var observer = null;
+  var grid = null;
+  var countEl = null;
+  var emptyEl = null;
+  var searchEl = null;
+  var dataPromise = null;
 
   var BRAND_LABEL = { dreamland: "DreamLand", everon: "Everon" };
 
@@ -173,7 +172,21 @@
     });
   }
 
-  function init() {
+  function initProducts() {
+    grid = document.querySelector("[data-product-grid]");
+    if (!grid) return; /* không phải trang /san-pham/ */
+
+    countEl = document.querySelector("[data-result-count]");
+    emptyEl = document.querySelector("[data-empty]");
+    searchEl = document.querySelector("[data-search]");
+
+    /* Reset state mỗi lần vào trang — router có thể vào lại sau khi đã lọc */
+    state = { brand: "", cat: "", q: "", sort: "", all: state.all || [], shown: 0 };
+
+    /* Ngắt observer cũ, nếu không nó vẫn bám sentinel của trang cũ */
+    if (observer) { observer.disconnect(); observer = null; }
+    sentinel = null;
+
     bindChips("brand", "brand");
     bindChips("cat", "cat");
 
@@ -198,16 +211,21 @@
       });
     }
 
-    fetch("/data/catalog.json")
-      .then(function (r) {
+    /* Cache promise: chuyển trang qua lại không fetch lại catalog */
+    if (!dataPromise) {
+      dataPromise = fetch("/data/catalog.json").then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
-      })
+      });
+    }
+
+    dataPromise
       .then(function (data) {
         state.all = data.products || [];
         render(true);
       })
       .catch(function () {
+        dataPromise = null; /* lần sau vào lại sẽ thử fetch lại */
         grid.innerHTML =
           '<div class="dx-alert">Không tải được danh sách sản phẩm. ' +
           'Vui lòng thử lại, hoặc xem tại ' +
@@ -216,9 +234,12 @@
       });
   }
 
+  /* Đăng ký với registry — router gọi lại khi chuyển vào /san-pham/ */
+  if (window.DXPage) window.DXPage.register("products", initProducts);
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("DOMContentLoaded", initProducts);
   } else {
-    init();
+    initProducts();
   }
 })();

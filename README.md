@@ -21,7 +21,7 @@ dependency) để sinh 953 trang sản phẩm từ dữ liệu 2 site con.
 | `site/` | **Output** — sinh bởi `scripts/build.mjs`, không sửa tay |
 | `scripts/pull.mjs` | Tải 953 sản phẩm từ 2 site con |
 | `scripts/build.mjs` | Sinh `site/` từ `src/` |
-| `scripts/check.mjs` | Cổng kiểm chứng (18.000+ assertion) |
+| `scripts/check.mjs` | Cổng kiểm chứng (29.000+ assertion) |
 | `robots.txt`, `sitemap.xml` | SEO cơ bản |
 | `docs/` | Tài liệu dự án |
 

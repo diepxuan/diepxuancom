@@ -22,8 +22,8 @@ Tài liệu này so sánh diepxuan.com với hai site con đã hoàn thiện, x�
 | Trang chi tiết SP | 516 | 437 | **953** |
 | JS (tổng) | 65 KB | 67 KB | **20 KB** |
 | Trang chính sách | 8 | 8 | **0** |
-| Có SPA router | ✓ | ✓ | ✗ |
-| Có kiểm chứng tự động | ✓ | ✓ | ✓ (18204 assertion) |
+| Có SPA router | ✓ | ✓ | ✓ `router.js` |
+| Có kiểm chứng tự động | ✓ | ✓ | ✓ (29297 assertion) |
 
 ## 2. Chức năng còn thiếu — có bằng chứng
 
@@ -117,13 +117,13 @@ Dreamland và Everon đều có **8 trang**, diepxuan có **0**:
 
 | Hạng mục | DreamLand | Everon | diepxuan |
 |---|---|---|---|
-| SPA router (không reload) | ✓ `router.js` | ✓ `spa.js` | **✗** |
-| Prefetch khi hover | ✓ | ✓ | **✗** |
+| SPA router (không reload) | ✓ `router.js` | ✓ `spa.js` | ✓ `router.js` |
+| Prefetch khi hover | ✓ | ✓ | ✓ `prefetch.js` |
 | Drawer mobile + vuốt | ✓ | ✓ | **✗** (chỉ toggle) |
 | Nút liên hệ nổi (FAB) | ✓ `#contact-fab` | ✓ | **✗** |
 | Prerender từng trang | ✓ 645 trang | ✓ 460 trang | ✓ 954 trang |
 | Script sync dữ liệu | ✓ `scripts/sync/*` | ✓ | ✓ `pull.mjs` |
-| Script kiểm chứng | ✓ `check.mjs` | ✓ | ✓ 18204 assertion |
+| Script kiểm chứng | ✓ `check.mjs` | ✓ | ✓ 29297 assertion |
 | Analytics | ✗ | ✗ | ✗ |
 | PWA / service worker | ✗ | ✗ | ✗ |
 
@@ -131,7 +131,7 @@ Dreamland và Everon đều có **8 trang**, diepxuan có **0**:
 
 | Thiếu | Có nên làm? | Lý do |
 |---|---|---|
-| SPA router | **Không** | Trang tĩnh 4 trang, điều hướng nhanh rồi. Router gây 5 bug thật ở dreamland (rò rỉ listener, JSON-LD tích luỹ, drawer không đóng, focus rơi). Đổi lại: tiết kiệm ~200ms mỗi click. **Không đáng.** |
+| SPA router | **Đã làm** | `router.js` — chuyển trang không reload, tránh 5 bug dreamland đã gặp (xem `docs/SPA.md`). 12 test Playwright chứng minh. |
 | Prefetch | **Có, dễ** | ~15 dòng JS. Hover link → `<link rel=prefetch>`. Cải thiện cảm giác nhanh. |
 | Drawer + vuốt | **Tuỳ** | Hiện dùng toggle đơn giản; hoạt động được. Vuốt là "nice to have". |
 | Nút liên hệ nổi | **Có, dễ** | Zalo/hotline luôn hiện. Quan trọng vì diepxuan chưa có kênh đặt hàng. |
@@ -169,7 +169,6 @@ Dreamland và Everon đều có **8 trang**, diepxuan có **0**:
 
 | Việc | Lý do |
 |---|---|
-| SPA router | 5 bug thật ở dreamland; lợi ích không tương xứng với 4 trang |
 | Tự viết heatmap/A-B testing | Ngoài phạm vi, chưa có nhu cầu |
 
 ## 4. Chặn kỹ thuật cần biết trước
@@ -253,7 +252,6 @@ Check mới thêm:
 |---|---|
 | Analytics | Chưa chọn dịch vụ; sẽ ảnh hưởng CSP |
 | Lọc "còn hàng" | **Bị chặn**: 0/953 SP có `stock` trong nguồn |
-| SPA router | **Không nên làm** — xem mục 3 |
 
 ---
 

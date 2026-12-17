@@ -129,14 +129,17 @@
     update();
   }
 
-  function init() {
+  function initDetail() {
     setupGallery();
     setupVariants();
   }
 
+  /* Router gọi lại mỗi lần chuyển sang trang chi tiết khác */
+  if (window.DXPage) window.DXPage.register("detail", initDetail);
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("DOMContentLoaded", initDetail);
   } else {
-    init();
+    initDetail();
   }
 })();

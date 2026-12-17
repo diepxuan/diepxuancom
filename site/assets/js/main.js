@@ -3,10 +3,36 @@
    - Năm hiện tại ở footer
    - Menu mobile
    - Nút liên hệ nổi (Zalo + hotline)
+   - Registry cho SPA router (DXPage)
    ========================================================================== */
 
 (function () {
   "use strict";
+
+  /*
+   * DXPage — registry các hàm init của script trang (products.js, detail.js,
+   * featured.js). Router gọi DXPage.refresh() sau khi hoán đổi <main>.
+   *
+   * Mỗi init PHẢI tự kiểm tra phần tử nó cần có tồn tại hay không (vì khi
+   * chuyển sang trang khác, DOM của trang cũ đã bị thay).
+   */
+  var DXPage = (window.DXPage = window.DXPage || { _inits: [] });
+
+  DXPage.register = function (name, init) {
+    DXPage[name] = init;
+    if (DXPage._inits.indexOf(init) === -1) DXPage._inits.push(init);
+  };
+
+  DXPage.refresh = function () {
+    for (var i = 0; i < DXPage._inits.length; i++) {
+      try {
+        DXPage._inits[i]();
+      } catch (e) {
+        /* một script lỗi không được làm chết các script khác */
+        if (window.console && console.error) console.error("[DXPage]", e);
+      }
+    }
+  };
 
   function setupCurrentYear() {
     var nodes = document.querySelectorAll("[data-current-year]");
@@ -72,4 +98,9 @@
   } else {
     init();
   }
+
+  /* Router gọi sau khi hoán đổi <main>: báo cho các script trang re-init */
+  document.addEventListener("dx:navigate", function () {
+    DXPage.refresh();
+  });
 })();
