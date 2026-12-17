@@ -137,9 +137,9 @@ python3 -m http.server 8000
 
 ## 7. Git discipline
 
-- **1 task = 1 branch = 1 PR.** Không làm việc trực tiếp trên `main`.
+- **1 task = 1 branch = 1 PR mới**, hoặc cập nhật PR đang mở liên quan. Không làm việc trực tiếp trên `main`.
 - Tên branch: `feat/<ten-ngan>`, `fix/<ten-ngan>`, `docs/<ten-ngan>` (lowercase, gạch ngang).
-- Chỉ push/tạo PR khi người dùng yêu cầu rõ. Không tự push.
+- Được tự tạo PR cho task/heartbeat; chỉ commit + push lên PR mới hoặc PR đang mở liên quan; không push main; không tự merge/close.
 - Merge chỉ khi được yêu cầu rõ.
 - Commit message theo scope: `feat(site): ...`, `fix(seo): ...`, `docs: ...`.
 - Trước khi commit: `git status`, `git diff` để chắc chắn không đưa file rác vào.
@@ -163,10 +163,11 @@ Kiểm tra bằng `git rev-parse --show-object-format`.
 
 - Tạo/sửa file trong repo (`*.html`, `assets/`, `docs/`, file agent docs)
 - `git checkout -b <branch>`, `git add`, `git commit`
+- Tạo PR mới hoặc cập nhật PR đang mở liên quan; commit + push lên nhánh PR đó
 
 **Cần xác nhận trước khi chạy:**
 
-- `git push`, `gh pr create|edit|merge|close`
+- `gh pr merge|close`
 - `systemctl reload nginx` (sau khi `nginx -t` pass)
 - Sửa file trong `/etc/nginx/`
 - Xoá file/thư mục ngoài repo
