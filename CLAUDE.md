@@ -20,8 +20,8 @@ Theo thứ tự:
 - Đây là **site tĩnh**: chỉ HTML, CSS, JS thuần.
 - Không thêm PHP, framework, database, hay bước build.
 - Chỉ sửa file trong repo; không đụng hệ thống ngoài.
-- Không tự push/tạo PR/merge khi chưa được yêu cầu rõ.
-- 1 task = 1 branch = 1 PR; không làm việc trực tiếp trên `main`.
+- Được tự tạo PR cho task/heartbeat; chỉ commit + push lên PR mới hoặc PR đang mở liên quan; không push main; không tự merge/close.
+- 1 task = 1 branch = 1 PR mới, hoặc cập nhật PR đang mở liên quan; không làm việc trực tiếp trên `main`.
 - Verify trước khi báo xong: HTML parse, `sitemap.xml` parse, JSON-LD hợp lệ,
   không inline style (CSP), không link gãy, và **mở trình duyệt kiểm tra**.
 
