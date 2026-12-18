@@ -495,6 +495,82 @@ async function main() {
   check(homeHtml.includes('class="dx-logo__img"'), "header dùng logo");
   check(homeHtml.includes('class="dx-footer__logo"'), "footer dùng logo");
 
+  // --- 9p. SPA router ---------------------------------------------------
+  console.log("\n[9p] SPA router");
+  const routerPath = path.join(SITE, "assets", "js", "router.js");
+  check(existsSync(routerPath), "có router.js");
+
+  // Mọi trang phải nạp router + đủ bộ script (SPA chuyển trang không tải lại)
+  const JS_ALL = ["main", "prefetch", "router", "featured", "rank", "products", "detail"];
+  let missingRouter = 0;
+  let missingScript = 0;
+  for (const f of html) {
+    const h2 = await readFile(f, "utf8");
+    if (!h2.includes("/assets/js/router.js")) missingRouter++;
+    for (const n of JS_ALL) {
+      if (!h2.includes(`/assets/js/${n}.js`)) missingScript++;
+    }
+  }
+  check(missingRouter === 0, `mọi trang nạp router.js (${missingRouter} thiếu)`);
+  check(missingScript === 0, `mọi trang nạp đủ ${JS_ALL.length} script (${missingScript} thiếu)`);
+
+  // Script không bị nạp trùng (lỗi từng xảy ra: index.html có 14 thẻ)
+  const homeH = await readFile(path.join(SITE, "index.html"), "utf8");
+  check(
+    (homeH.match(/\/assets\/js\/main\.js/g) || []).length === 1,
+    "main.js chỉ nạp 1 lần"
+  );
+
+  // Nav link phải TUYỆT ĐỐI — link tương đối từ /san-pham/ ra 404
+  // (bug thật đo được: /san-pham/gioi-thieu.html = 404)
+  let relNav = 0;
+  for (const f of html) {
+    const h2 = await readFile(f, "utf8");
+    const navBlock = h2.match(/<nav[\s\S]*?<\/nav>/);
+    if (!navBlock) continue;
+    const hrefs = navBlock[0].match(/href="([^"]*)"/g) || [];
+    for (const hh of hrefs) {
+      const v = hh.slice(6, -1);
+      if (!v.startsWith("/") && !v.startsWith("#") && !v.startsWith("http")) relNav++;
+    }
+  }
+  check(relNav === 0, `nav dùng href tuyệt đối (${relNav} link tương đối)`);
+
+  // Router phải xoá JSON-LD cũ (bug dreamland: tích luỹ tới 16 thẻ)
+  const routerSrc = await readFile(routerPath, "utf8");
+  check(
+    /application\/ld\+json/.test(routerSrc) && /\.remove\(\)/.test(routerSrc),
+    "router xoá JSON-LD cũ"
+  );
+
+  // Router phải đóng menu mobile (bug dreamland: drawer không đóng)
+  check(
+    routerSrc.includes("closeNavIfOpen") && routerSrc.includes("data-open"),
+    "router đóng menu mobile"
+  );
+
+  // Router phải có cờ chống rò rỉ listener
+  check(routerSrc.includes("click") && routerSrc.includes("addEventListener"), "router gắn listener");
+
+  // Mỗi script trang phải đăng ký DXPage để router re-init
+  for (const [file, fn] of [
+    ["products.js", "initProducts"],
+    ["detail.js", "initDetail"],
+    ["featured.js", "loadFeatured"],
+  ]) {
+    const src = await readFile(path.join(SITE, "assets", "js", file), "utf8");
+    check(src.includes("DXPage.register"), `${file} đăng ký DXPage`);
+    check(src.includes(fn), `${file} có hàm ${fn}`);
+  }
+
+  // main.js phải có registry DXPage
+  const mainSrc = await readFile(path.join(SITE, "assets", "js", "main.js"), "utf8");
+  check(mainSrc.includes("DXPage.refresh"), "main.js có DXPage.refresh");
+  check(mainSrc.includes("dx:navigate"), "main.js nghe event dx:navigate");
+
+  // Router phải dispatch event dx:navigate
+  check(routerSrc.includes("dx:navigate"), "router bắn event dx:navigate");
+
   // --- 10. Không có mã chạy phía server --------------------------------
   console.log("\n[10] Không PHP");
   const php = files.filter((f) => /\.(php|phtml)$/i.test(f));

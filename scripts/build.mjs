@@ -47,6 +47,7 @@ async function buildAssetHashes() {
     detail: "assets/js/detail.js",
     prefetch: "assets/js/prefetch.js",
     rank: "assets/js/rank.js",
+    router: "assets/js/router.js",
   };
   const out = {};
   for (const [key, rel] of Object.entries(files)) {
@@ -132,11 +133,13 @@ ${extra}</head>`;
 }
 
 function header(active) {
+  // href phai TUYET DOI: trang sinh tu dong nam o do sau 3 cap
+  // (/san-pham/<key>/), link tuong doi se thanh 404.
   const items = [
-    ["index.html", "Trang chủ", "/"],
-    ["gioi-thieu.html", "Giới thiệu", "/gioi-thieu.html"],
-    ["san-pham/", "Sản phẩm", "/san-pham/"],
-    ["lien-he.html", "Liên hệ", "/lien-he.html"],
+    ["/index.html", "Trang chủ", "/"],
+    ["/gioi-thieu.html", "Giới thiệu", "/gioi-thieu.html"],
+    ["/san-pham/", "Sản phẩm", "/san-pham/"],
+    ["/lien-he.html", "Liên hệ", "/lien-he.html"],
   ];
   return `  <a class="dx-skip-link" href="#main">Bỏ qua điều hướng</a>
 
@@ -162,6 +165,29 @@ ${items
       </nav>
     </div>
   </header>`;
+}
+
+/**
+ * Toàn bộ script của site — nạp trên MỌI trang để SPA router chuyển sang
+ * trang khác mà không cần tải script mới. Tổng 57K (gzip ~15K).
+ *
+ * Mỗi script tự kiểm tra phần tử nó cần có tồn tại hay không:
+ *   products.js → cần [data-product-grid]
+ *   detail.js   → cần [data-gallery] / [data-variants]
+ *   featured.js → cần [data-featured-grid]
+ *   rank.js     → tự chạy, không cần phần tử
+ * Nên nạp ở trang không dùng vẫn an toàn.
+ */
+function siteScripts() {
+  return [
+    `<script src="${asset("main", "/assets/js/main.js")}"></script>`,
+    `<script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>`,
+    `<script src="${asset("router", "/assets/js/router.js")}"></script>`,
+    `<script src="${asset("featured", "/assets/js/featured.js")}"></script>`,
+    `<script src="${asset("rank", "/assets/js/rank.js")}"></script>`,
+    `<script src="${asset("products", "/assets/js/products.js")}"></script>`,
+    `<script src="${asset("detail", "/assets/js/detail.js")}"></script>`,
+  ].join("\n  ");
 }
 
 /** Nút liên hệ nổi — Zalo + hotline, có ở mọi trang. */
@@ -407,10 +433,7 @@ ${header("/san-pham/")}
   </main>
 
 ${footer()}
-  <script src="${asset("main", "/assets/js/main.js")}"></script>
-  <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>
-  <script src="${asset("rank", "/assets/js/rank.js")}"></script>
-  <script src="${asset("products", "/assets/js/products.js")}"></script>
+  ${siteScripts()}
 </body>
 </html>
 `;
@@ -692,9 +715,7 @@ ${variantBox}
   </main>
 
 ${footer()}
-  <script src="${asset("main", "/assets/js/main.js")}"></script>
-  <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>
-  <script src="${asset("detail", "/assets/js/detail.js")}"></script>
+  ${siteScripts()}
 </body>
 </html>
 `;
@@ -794,8 +815,7 @@ ${parts.join("\n")}
   </main>
 
 ${footer()}
-  <script src="${asset("main", "/assets/js/main.js")}"></script>
-  <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>
+  ${siteScripts()}
 </body>
 </html>
 `;
@@ -855,13 +875,13 @@ async function main() {
       .replace(/src="(\/?)assets\/js\/products\.js(\?v=[^"]*)?"/g,
         `src="${asset("products", "/assets/js/products.js")}"`);
 
-    // Trang tĩnh trong src/ KHÔNG có prefetch.js — thêm vào cạnh main.js
-    if (!html.includes("/assets/js/prefetch.js")) {
-      html = html.replace(
-        /(<script src="[^"]*\/assets\/js\/main\.js[^"]*"><\/script>)/,
-        `$1\n  <script src="${asset("prefetch", "/assets/js/prefetch.js")}" defer></script>`
-      );
-    }
+    // Trang tĩnh trong src/ chỉ có main.js (+ featured.js ở trang chủ).
+    // Nạp ĐỦ bộ script như mọi trang khác để SPA router chuyển sang trang
+    // khác mà không cần tải script mới.
+    // Xoá TẤT CẢ thẻ <script src> rồi chèn một lần duy nhất — nếu thay từng
+    // thẻ rời rạc thì siteScripts() bị nhân bản.
+    html = html.replace(/\s*<script src="[^"]+\.js[^"]*"><\/script>/g, "");
+    html = html.replace("</body>", `  ${siteScripts()}\n</body>`);
 
     // Thay footer cũ (3 link) bằng footer chung (11 link + địa điểm + địa chỉ pháp nhân).
     // LÝ DO: 4 trang tĩnh trong src/ có footer viết tay riêng, thiếu 8 link chính sách.

@@ -16,9 +16,13 @@ src/                        NGUỒN — sửa tay
 ├── assets/
 │   ├── css/style.css
 │   └── js/
-│       ├── main.js         menu, năm footer
+│       ├── main.js         menu, năm footer, registry DXPage
+│       ├── router.js       SPA router (chuyển trang không reload)
+│       ├── prefetch.js     prefetch link nội bộ khi hover
 │       ├── products.js     bộ lọc trang /san-pham/
-│       └── featured.js     sản phẩm nổi bật trang chủ
+│       ├── detail.js       gallery + biến thể chi tiết SP
+│       ├── featured.js     sản phẩm nổi bật trang chủ
+│       └── rank.js         xếp hạng + xoay vòng SP theo giờ UTC
 └── data/
     ├── catalog.json        NGUỒN SỰ THẬT (953 SP, sinh bởi pull.mjs)
     ├── categories.json     140 danh mục
@@ -130,6 +134,13 @@ Sửa nội dung: sửa `policies.mjs` rồi build lại. Không sửa `site/*.h
 | Breadcrumb JSON-LD | `build.mjs` | `BreadcrumbList` 3 cấp |
 | Nút liên hệ nổi | `main.js` + `build.mjs` | FAB đọc `site.json`, có ở mọi trang |
 | Prefetch | `prefetch.js` | Hover link nội bộ → `<link rel=prefetch>` |
+| SPA router | `router.js` | Click link nội bộ → fetch HTML đích → hoán đổi `<main>`, `pushState`. 5 bug dreamland đã tránh. Xem [SPA.md](SPA.md) |
+| Re-init script trang | `main.js` `DXPage` | Router bắn `dx:navigate` → `DXPage.refresh()` gọi lại init của products/detail/featured |
+
+**Mọi trang nạp cùng 7 script** (`siteScripts()` trong `build.mjs`, 57K / ~15K gzip)
+để SPA chuyển trang không cần tải script mới. Mỗi script tự kiểm tra phần tử nó
+cần tồn tại nên nạp ở trang không dùng vẫn an toàn. Script nạp trùng là lỗi
+(`index.html` từng có 14 thẻ) — `check.mjs` `[9p]` chặn.
 
 > Gallery và chọn biến thể **cần JS**. Không có JS vẫn xem được ảnh bìa và
 > bảng phân loại đầy đủ (render tĩnh trong HTML).
