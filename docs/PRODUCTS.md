@@ -2,6 +2,12 @@
 
 Quy trình đồng bộ sản phẩm từ hai site con về diepxuan.com.
 
+> **Giá (2026-12-18):** site chỉ dùng **giá gốc**, tắt chiết khấu.
+> `pull.mjs` giữ dữ liệu nguồn **nguyên vẹn** (còn `price` = giá sau chiết khấu
+> và `compare_at_price` = giá gốc); `build.mjs` (`withOriginalPrice()`) chọn
+> giá gốc khi sinh `site/`. Sửa 1 chỗ, mọi nơi đều đổi. Xem
+> [ARCHITECTURE.md §3j](ARCHITECTURE.md#3j-giá--chỉ-dùng-giá-gốc-tắt-chiết-khấu).
+
 ## 1. Hai lệnh chính
 
 ```bash

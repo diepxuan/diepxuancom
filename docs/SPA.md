@@ -102,7 +102,7 @@ Từ `/san-pham/` link này resolve thành `/san-pham/gioi-thieu.html` → **404
 
 | Script | Nội dung | Kết quả |
 |---|---|---|
-| `node scripts/check.mjs` | Tĩnh (gồm `[9p]` router) | **29297 PASS / 0 FAIL** |
+| `node scripts/check.mjs` | Tĩnh (gồm `[9p]` router) | **29305 PASS / 0 FAIL** |
 | `node scripts/browser-check.mjs` | Chromium thật (12 test SPA) | **TẤT CẢ PASS** |
 
 12 test SPA:
