@@ -76,6 +76,9 @@ Những nội dung sau **không có nguồn** và không được đưa lên sit
   xưởng và 200 lao động — có trong hồ sơ tổ chức).
 - Chứng nhận, giải thưởng, đối tác chưa được nêu trong hồ sơ.
 - Giá sản phẩm, tồn kho, thời gian giao hàng.
+  - Riêng **giá**: lấy từ 2 site con (`src/data/catalog.json`) — **chỉ dùng
+    giá gốc**, đã tắt chiết khấu theo yêu cầu 2026-12-18. Xem
+    [ARCHITECTURE.md §3j](ARCHITECTURE.md).
 - Cam kết bảo hành/đổi trả cụ thể.
 
 ## 7. Việc còn thiếu

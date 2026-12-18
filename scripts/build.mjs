@@ -107,6 +107,47 @@ const esc = (s) =>
 const vnd = (n) =>
   typeof n === "number" ? n.toLocaleString("vi-VN") + "₫" : "";
 
+/**
+ * GIÁ GỐC — tắt chiết khấu (yêu cầu 2026-12-18).
+ *
+ * Dữ liệu nguồn (2 site con) có 2 giá:
+ *   price            = giá SAU chiết khấu
+ *   compare_at_price = GIÁ GỐC (trước chiết khấu)
+ * Trước đây site hiển thị `price` và gạch ngang `compare_at_price`.
+ * Nay chỉ dùng giá gốc, không hiển thị/không tính chiết khấu.
+ *
+ * Chuẩn hoá tại ĐÚNG MỘT ĐIỂM khi nạp dữ liệu: mọi nơi phía sau (thẻ,
+ * danh sách, chi tiết, biến thể, JSON-LD, meta description, sắp xếp giá)
+ * đều dùng giá gốc — không thể lệch nhau.
+ *
+ * `compareAtPrice` đặt về null để mọi mã hiển thị gạch ngang cũ không
+ * còn gì để vẽ. Giữ trường với giá trị null (không xoá) cho khớp schema
+ * của data/product/<key>.json.
+ */
+function pickOriginalPrice(p) {
+  if (!p || !p.price) return null;
+  if (p.compareAtPrice && p.compareAtPrice.amount > p.price.amount) {
+    return p.compareAtPrice;
+  }
+  return p.price;
+}
+
+function withOriginalPrice(products) {
+  return products.map((p) => {
+    const price = pickOriginalPrice(p);
+    return {
+      ...p,
+      price,
+      compareAtPrice: null,
+      variants: (p.variants || []).map((v) => ({
+        ...v,
+        price: pickOriginalPrice(v),
+        compareAtPrice: null,
+      })),
+    };
+  });
+}
+
 /** HEAD dùng chung — giữ CSP-friendly: không inline style/script. */
 function head({ title, desc, canonical, ogType = "website", extra = "" }) {
   return `<!DOCTYPE html>
@@ -441,11 +482,8 @@ ${footer()}
 
 /** Trang chi tiết một sản phẩm — đầy đủ gallery, biến thể, Zalo, SP liên quan. */
 function productDetailPage(p, related) {
+  // Chỉ dùng giá gốc (xem withOriginalPrice) — không còn giá gạch ngang.
   const price = p.price ? vnd(p.price.amount) : "Liên hệ";
-  const compare =
-    p.compareAtPrice && p.price && p.compareAtPrice.amount > p.price.amount
-      ? `<span class="dx-price__compare">${vnd(p.compareAtPrice.amount)}</span>`
-      : "";
 
   // --- Gallery: ảnh bìa + ảnh phụ, mỗi ảnh có nút chọn ---
   const allImages = [p.cover, ...(p.gallery || [])].filter(Boolean);
@@ -688,7 +726,6 @@ ${thumbs}
 
             <p class="dx-detail__price" data-price-display>
               <strong data-price-amount>${price}</strong>
-              ${compare}
             </p>
 
 ${variantBox}
@@ -836,7 +873,8 @@ async function main() {
 
   console.log("Đọc dữ liệu…");
   const catalog = JSON.parse(await readFile(path.join(SRC, "data", "catalog.json"), "utf8"));
-  const products = catalog.products;
+  // Chỉ dùng giá gốc — tắt chiết khấu. Xem pickOriginalPrice() phía trên.
+  const products = withOriginalPrice(catalog.products);
 
   const sitePath = path.join(SRC, "data", "site.json");
   SITE = existsSync(sitePath)

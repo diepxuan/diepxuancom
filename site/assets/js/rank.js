@@ -3,7 +3,9 @@
    Học từ everon.site/src/assets/js/rank.js, điều chỉnh cho diepxuan:
      - Gộp 2 nhãn hàng (DreamLand, Everon) nên không dùng mã năm trong SKU
        làm tiêu chí chính (mỗi nhãn đặt mã khác nhau).
-     - Ưu tiên: có ảnh > đang giảm giá > có nhiều biến thể > tên.
+     - Ưu tiên: có ảnh > nhiều biến thể > có giá > có danh mục.
+     - KHÔNG dùng "đang giảm giá": site chỉ dùng giá gốc, tắt chiết khấu
+       (xem docs/ARCHITECTURE.md §4).
      - Xoay vòng theo GIỜ UTC: cùng giờ mọi khách thấy giống nhau (cache CDN
        được), sang giờ khác thì đổi. KHÔNG random mỗi F5.
    ========================================================================== */

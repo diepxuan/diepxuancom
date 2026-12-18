@@ -571,6 +571,98 @@ async function main() {
   // Router phải dispatch event dx:navigate
   check(routerSrc.includes("dx:navigate"), "router bắn event dx:navigate");
 
+  // --- 9q. Giá gốc — tắt chiết khấu ------------------------------------
+  console.log("\n[9q] Giá gốc (tắt chiết khấu)");
+
+  // 1) Output không còn giá gạch ngang
+  let compareLeft = 0;
+  let compareRuleLeft = 0;
+  for (const f of html) {
+    const h2 = await readFile(f, "utf8");
+    if (h2.includes("dx-price__compare")) compareLeft++;
+  }
+  check(compareLeft === 0, `không còn giá gạch ngang .dx-price__compare (${compareLeft} trang)`);
+
+  const cssSrc = await readFile(path.join(SITE, "assets", "css", "style.css"), "utf8");
+  compareRuleLeft = cssSrc.includes("dx-price__compare") ? 1 : 0;
+  check(compareRuleLeft === 0, "CSS không còn rule .dx-price__compare");
+
+  // 2) Dữ liệu client (catalog.json) phải dùng giá gốc, không có compare
+  const cl = JSON.parse(await readFile(path.join(SITE, "data", "catalog.json"), "utf8"));
+  let clientCompare = 0;
+  for (const p of cl.products) {
+    if ("cp" in p || "compare" in p) clientCompare++;
+  }
+  check(clientCompare === 0, `catalog client không có trường compare (${clientCompare} SP)`);
+
+  // 3) src/data/catalog.json còn raw (lossless) — build mới là nơi quyết định.
+  //    `withCompare` chỉ để đối chiếu; nếu nguồn không còn SP chiết khấu thì
+  //    các assertion 4-7 không còn gì để so và tự PASS (không fail oan).
+  const srcCat = JSON.parse(await readFile(path.join(DATA, "catalog.json"), "utf8"));
+  const withCompare = srcCat.products.filter(
+    (p) => p.compareAtPrice && p.price && p.compareAtPrice.amount > p.price.amount
+  );
+  if (withCompare.length > 0) {
+    ok(`nguồn còn ${withCompare.length} SP có giá so sánh để đối chiếu`);
+  } else {
+    ok("nguồn không còn SP chiết khấu — bỏ qua đối chiếu giá so sánh");
+  }
+
+  // 4) Với mỗi SP có giá so sánh > price, output phải dùng compareAtPrice
+  //    (giá gốc), KHÔNG dùng price (giá sau chiết khấu).
+  let wrongOriginal = 0;
+  const outCat = cl.products;
+  for (const p of withCompare) {
+    const outP = outCat.find((x) => x.k === p.key);
+    if (!outP) continue;
+    const expected = p.compareAtPrice.amount;
+    if (outP.p !== expected) {
+      wrongOriginal++;
+      if (wrongOriginal <= 3) fail(`giá gốc sai: ${p.key} — output ${outP.p} ≠ gốc ${expected}`);
+    }
+  }
+  check(wrongOriginal === 0, `giá gốc lấy từ compareAtPrice (${wrongOriginal} sai)`);
+
+  // 5) Biến thể trong data/product cũng dùng giá gốc
+  let varWrong = 0;
+  for (const p of withCompare.slice(0, 30)) {
+    const f = path.join(SITE, "data", "product", `${p.key}.json`);
+    const d = JSON.parse(await readFile(f, "utf8"));
+    for (let i = 0; i < (p.variants || []).length; i++) {
+      const v = p.variants[i];
+      const dv = d.variants[i];
+      if (!v.compareAtPrice || !v.price || !dv) continue;
+      if (v.compareAtPrice.amount > v.price.amount && dv.price.amount !== v.compareAtPrice.amount) {
+        varWrong++;
+      }
+    }
+  }
+  check(varWrong === 0, `biến thể dùng giá gốc (${varWrong} sai)`);
+
+  // 6) JSON-LD dùng giá gốc
+  const discSample = withCompare.slice(0, 10);
+  let ldWrong = 0;
+  for (const p of discSample) {
+    const f = path.join(SITE, "san-pham", p.key, "index.html");
+    const h2 = await readFile(f, "utf8");
+    const m = h2.match(/"price":\s*(\d+)/);
+    if (m && Number(m[1]) !== p.compareAtPrice.amount) {
+      ldWrong++;
+      if (ldWrong <= 3) fail(`JSON-LD giá gốc sai: ${p.key} — ${m[1]} ≠ ${p.compareAtPrice.amount}`);
+    }
+  }
+  check(ldWrong === 0, `JSON-LD dùng giá gốc (${ldWrong} sai)`);
+
+  // 7) Không còn trường compare trong data/product output
+  let prodCompare = 0;
+  for (const p of withCompare.slice(0, 30)) {
+    const f = path.join(SITE, "data", "product", `${p.key}.json`);
+    const d = JSON.parse(await readFile(f, "utf8"));
+    if (d.compareAtPrice !== null) prodCompare++;
+    else if ((d.variants || []).some((v) => v.compareAtPrice !== null)) prodCompare++;
+  }
+  check(prodCompare === 0, `data/product compareAtPrice = null (${prodCompare} SP còn)`);
+
   // --- 10. Không có mã chạy phía server --------------------------------
   console.log("\n[10] Không PHP");
   const php = files.filter((f) => /\.(php|phtml)$/i.test(f));

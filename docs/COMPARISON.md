@@ -23,7 +23,7 @@ Tài liệu này so sánh diepxuan.com với hai site con đã hoàn thiện, x�
 | JS (tổng) | 65 KB | 67 KB | **20 KB** |
 | Trang chính sách | 8 | 8 | **0** |
 | Có SPA router | ✓ | ✓ | ✓ `router.js` |
-| Có kiểm chứng tự động | ✓ | ✓ | ✓ (29297 assertion) |
+| Có kiểm chứng tự động | ✓ | ✓ | ✓ (29305 assertion) |
 
 ## 2. Chức năng còn thiếu — có bằng chứng
 
@@ -123,7 +123,7 @@ Dreamland và Everon đều có **8 trang**, diepxuan có **0**:
 | Nút liên hệ nổi (FAB) | ✓ `#contact-fab` | ✓ | **✗** |
 | Prerender từng trang | ✓ 645 trang | ✓ 460 trang | ✓ 954 trang |
 | Script sync dữ liệu | ✓ `scripts/sync/*` | ✓ | ✓ `pull.mjs` |
-| Script kiểm chứng | ✓ `check.mjs` | ✓ | ✓ 29297 assertion |
+| Script kiểm chứng | ✓ `check.mjs` | ✓ | ✓ 29305 assertion |
 | Analytics | ✗ | ✗ | ✗ |
 | PWA / service worker | ✗ | ✗ | ✗ |
 

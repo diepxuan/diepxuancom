@@ -302,6 +302,52 @@ Dùng ở 3 chỗ:
 
 `/favicon.ico` vẫn trả 404 — không sao, vì đã có `<link rel="icon">` trỏ SVG. Trình duyệt hiện đại dùng link, không tự đoán `/favicon.ico`.
 
+## 3j. Giá — chỉ dùng giá gốc, tắt chiết khấu
+
+**Yêu cầu 2026-12-18: chỉ hiển thị giá gốc, không chiết khấu.**
+
+Dữ liệu nguồn (2 site con) có 2 trường giá:
+
+| Trường | Ý nghĩa | Ví dụ EST24033 |
+|---|---|---|
+| `price` | giá **sau** chiết khấu | 339.150₫ |
+| `compare_at_price` | **giá gốc** (trước chiết khấu) | 399.000₫ |
+| `discount_percent` | % giảm | 15% |
+
+Đo thực tế: **188/953 SP** và **2.311/8.834 biến thể** có `compareAtPrice > price`.
+
+**Cách làm:** chuẩn hoá tại **một điểm** — `withOriginalPrice()` trong
+`build.mjs` lúc nạp `src/data/catalog.json`:
+
+| Nơi tiêu thụ | Dùng giá gốc |
+|---|---|
+| Thẻ `/san-pham/`, SP liên quan | `p` = giá gốc |
+| Tiêu đề trang chi tiết | `data-price-amount` = giá gốc |
+| Biến thể (`data-variant-data`) | `price` = giá gốc |
+| Bảng phân loại | cột Giá = giá gốc |
+| JSON-LD `Offer.price` | giá gốc |
+| Meta description ("Giá ...") | giá gốc |
+| Sắp xếp giá | giá gốc |
+| `data/product/<key>.json` | `price` = gốc, `compareAtPrice: null` |
+
+Sau chuẩn hoá mọi `compareAtPrice` = `null` → không còn giá gạch ngang
+(CSS `.dx-price__compare` đã xoá).
+
+**Vì sao chuẩn hoá ở `build.mjs` chứ không sửa `pull.mjs`:** `pull.mjs` giữ
+dữ liệu nguồn **lossless** (còn `compare_at_price`) để đối chiếu và để
+sau này bật lại chiết khấu chỉ cần sửa `build.mjs`. Sửa ở 1 điểm, không
+thể lệch giữa thẻ/chi tiết/JSON-LD/meta.
+
+**Kiểm chứng:** `check.mjs` mục `[9q]` (8 assertion):
+- output không còn `.dx-price__compare`
+- CSS không còn rule
+- `catalog.json` client không có trường compare
+- `src/data/catalog.json` còn compare để đối chiếu
+- giá output = `compareAtPrice` nguồn
+- biến thể dùng giá gốc
+- JSON-LD dùng giá gốc
+- `data/product` có `compareAtPrice: null`
+
 ## 4. Bộ lọc sản phẩm (client-side)
 
 Trang `/san-pham/` tải `/data/products.json` (228 KB, 953 SP) rồi lọc bằng JS:
@@ -353,6 +399,7 @@ Key có prefix brand để tránh xung đột nếu hai site trùng id (hiện k
 | 71 SP không giá | Nguồn để giá 0 | Hiển thị "Liên hệ" |
 | Không có giỏ hàng | Ngoài phạm vi site tổng | Mua qua site con hoặc showroom |
 | Giá có thể lệch | Nguồn đổi mà chưa pull lại | Có ghi chú "kiểm tra tại site gốc" |
+| Giá là giá gốc, không chiết khấu | Yêu cầu 2026-12-18 | `build.mjs` `withOriginalPrice()` — bật lại chiết khấu chỉ cần sửa 1 hàm |
 
 ---
 

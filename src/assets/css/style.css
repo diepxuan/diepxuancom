@@ -788,14 +788,6 @@ a:focus {
   color: var(--dx-text);
 }
 
-.dx-price__compare {
-  margin-left: 10px;
-  font-size: 16px;
-  font-weight: 400;
-  color: var(--dx-text-muted);
-  text-decoration: line-through;
-}
-
 .dx-attrs {
   width: 100%;
   border-collapse: collapse;
